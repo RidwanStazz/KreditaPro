@@ -1,0 +1,6 @@
+{
+  "name": "KreditaPro — Manajemen Bisnis Hutang Piutang",
+  "description": "Sistem Manajemen Bisnis Hutang Piutang Enterprise dengan kalkulator amortisasi, pengingat jatuh tempo WhatsApp, buku kas, dan sinkronisasi Cloudflare D1.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

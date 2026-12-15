@@ -1,0 +1,346 @@
+import React, { useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Image as ImageIcon,
+  MessageCircle,
+  Printer,
+  Upload,
+  X,
+} from 'lucide-react';
+import type { Pengaturan } from '../../types';
+import { buatPesanWaKwitansi } from '../../utils/finance';
+import {
+  downloadDataUrl,
+  isPdfDataUrl,
+  processPaymentProofFile,
+} from '../../utils/fileUpload';
+import { buildWaLink, formatRupiah, formatTanggalID } from '../../utils/format';
+import type { ReceiptPayload } from './PaymentModal';
+
+interface ReceiptModalProps {
+  receipt: ReceiptPayload | null;
+  pengaturan: Pengaturan;
+  onClose: () => void;
+  onUpdateProof?: (
+    cicilanId: string,
+    buktiBayar: string | null,
+    buktiBayarNama: string | null
+  ) => void;
+}
+
+export const ReceiptModal: React.FC<ReceiptModalProps> = ({
+  receipt,
+  pengaturan,
+  onClose,
+  onUpdateProof,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const [includeProofOnPrint, setIncludeProofOnPrint] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  if (!receipt) return null;
+
+  const teksWa = buatPesanWaKwitansi(
+    {
+      namaDebitur: receipt.namaDebitur,
+      idPinjaman: receipt.idPinjaman,
+      cicilanKe: receipt.cicilanKe,
+      jumlahTenor: receipt.jumlahTenor,
+      tanggalBayar: receipt.tanggalBayar,
+      nominalDibayar: receipt.nominalDibayar,
+      dendaDibayar: receipt.dendaDibayar,
+      status: receipt.status,
+    },
+    pengaturan
+  );
+
+  const waUrl = buildWaLink(receipt.noWaDebitur, teksWa);
+  const hasProof = Boolean(receipt.buktiBayar);
+  const isPdf = isPdfDataUrl(receipt.buktiBayar);
+  const proofFileName =
+    receipt.buktiBayarNama ||
+    `bukti-${receipt.idPinjaman}-ke-${receipt.cicilanKe}.${isPdf ? 'pdf' : 'jpg'}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(teksWa);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = teksWa;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleUploadFile = async (file: File | undefined) => {
+    if (!file || !receipt.cicilanId || !onUpdateProof) return;
+    setUploadError('');
+    setUploading(true);
+    try {
+      const processed = await processPaymentProofFile(file);
+      onUpdateProof(receipt.cicilanId, processed.dataUrl, processed.fileName);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Gagal mengunggah bukti pembayaran.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px] print-modal-shell"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="receipt-modal-title"
+    >
+      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col print-modal-shell">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-emerald-50/60 no-print">
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <Printer className="w-3.5 h-3.5" />
+            </span>
+            <h3 id="receipt-modal-title" className="text-base font-semibold text-slate-900">
+              Kwitansi Digital Pembayaran
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup kwitansi"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto flex-1 print-modal-shell">
+          <div id="kwitansi-print-area" className="p-6 bg-white">
+            <div className="text-center pb-4 border-b border-dashed border-slate-300">
+              <p className="text-base font-bold text-slate-900">{pengaturan.namaUsaha}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{pengaturan.alamatUsaha}</p>
+              <div className="mt-2.5 flex items-center justify-center gap-2 flex-wrap">
+                <span className="text-xs font-semibold text-emerald-700">
+                  BUKTI PEMBAYARAN ANGSURAN RESMI
+                </span>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
+                    receipt.status === 'lunas'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                      : 'bg-amber-50 text-amber-800 border border-amber-300'
+                  }`}
+                >
+                  {receipt.status === 'lunas' ? 'LUNAS' : 'SEBAGIAN'}
+                </span>
+              </div>
+            </div>
+
+            <div className="py-4 space-y-2.5 text-sm border-b border-dashed border-slate-300">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">No. Referensi</span>
+                <span className="font-mono-tabular font-medium text-slate-900">
+                  {receipt.idReferensi}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Tanggal Bayar</span>
+                <span className="font-medium text-slate-900">
+                  {formatTanggalID(receipt.tanggalBayar)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Nama Debitur</span>
+                <span className="font-semibold text-slate-900">{receipt.namaDebitur}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">ID Pinjaman</span>
+                <span className="font-mono-tabular text-slate-900">{receipt.idPinjaman}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Angsuran</span>
+                <span className="text-slate-900 text-right">
+                  {receipt.isPelunasanPinjaman
+                    ? `Pelunasan Penuh (${receipt.jumlahTenor} Tenor)`
+                    : `Cicilan ke-${receipt.cicilanKe} dari ${receipt.jumlahTenor}`}
+                </span>
+              </div>
+            </div>
+
+            <div className="py-4 space-y-2 text-sm border-b border-dashed border-slate-300">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Alokasi Pokok</span>
+                <span className="font-mono-tabular text-slate-900">
+                  {formatRupiah(receipt.pokokDibayar)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Alokasi Bunga</span>
+                <span className="font-mono-tabular text-slate-900">
+                  {formatRupiah(receipt.bungaDibayar)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Denda Keterlambatan</span>
+                <span className="font-mono-tabular text-slate-900">
+                  {formatRupiah(receipt.dendaDibayar)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 pt-2 border-t border-slate-100 text-base font-bold">
+                <span className="text-slate-900">Total Diterima</span>
+                <span className="font-mono-tabular text-emerald-700">
+                  {formatRupiah(receipt.nominalDibayar)}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Status: {receipt.status === 'lunas' ? 'LUNAS' : 'PEMBAYARAN SEBAGIAN'}</span>
+              <span className="text-right">
+                {receipt.keterangan || 'Sah tanpa tanda tangan basah'}
+              </span>
+            </div>
+
+            {hasProof && !isPdf && receipt.buktiBayar && (
+              <div
+                className={`mt-4 pt-3 border-t border-dashed border-slate-300 ${
+                  includeProofOnPrint ? '' : 'no-print'
+                }`}
+              >
+                <p className="text-[11px] font-semibold text-slate-600 mb-2">
+                  Lampiran Bukti Pembayaran ({proofFileName})
+                </p>
+                <img
+                  src={receipt.buktiBayar}
+                  alt="Lampiran bukti pembayaran"
+                  className="w-full max-h-48 object-contain rounded-lg border border-slate-200 bg-slate-50"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Proof controls (non-printed) */}
+          <div className="px-6 pb-4 space-y-2.5 no-print">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf"
+              onChange={(e) => {
+                handleUploadFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+
+            {hasProof && receipt.buktiBayar ? (
+              <div className="p-3 rounded-lg bg-sky-50/70 border border-sky-200 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {isPdf ? (
+                      <FileText className="w-4 h-4 text-indigo-600 shrink-0" />
+                    ) : (
+                      <ImageIcon className="w-4 h-4 text-sky-600 shrink-0" />
+                    )}
+                    <span className="font-medium text-slate-800 truncate">{proofFileName}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => downloadDataUrl(receipt.buktiBayar!, proofFileName)}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-sky-700 bg-white border border-sky-200 rounded hover:bg-sky-100"
+                    >
+                      <Download className="w-3 h-3" />
+                      Unduh
+                    </button>
+                    {receipt.cicilanId && onUpdateProof && (
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-indigo-700 bg-white border border-indigo-200 rounded hover:bg-indigo-50"
+                      >
+                        <Upload className="w-3 h-3" />
+                        Ganti
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {!isPdf && (
+                  <label className="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includeProofOnPrint}
+                      onChange={(e) => setIncludeProofOnPrint(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Sertakan gambar bukti pembayaran saat dicetak
+                  </label>
+                )}
+              </div>
+            ) : (
+              receipt.cicilanId &&
+              onUpdateProof && (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full px-3 py-2 rounded-lg border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 text-xs font-medium text-sky-800 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5 text-sky-600" />
+                  {uploading ? 'Mengunggah bukti...' : 'Upload Bukti Pembayaran (Opsional)'}
+                </button>
+              )
+            )}
+
+            {uploadError && (
+              <p className="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                {uploadError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Cetak / PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+            {copied ? 'Tersalin' : 'Salin Teks'}
+          </button>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            Kirim Struk WA
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+};
