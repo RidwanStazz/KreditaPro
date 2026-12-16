@@ -460,3 +460,18 @@ test('buatPesanWaKontrak handles draft badge, collateral, and long schedule trun
   assert.ok(full.includes('15. '));
   assert.ok(full.includes('30. '));
 });
+
+test('detectPwaPlatform and getPwaInstallState resolve iOS, Android, Desktop, and install states', async () => {
+  const { detectPwaPlatform, getPwaInstallState } = await import('./pwa');
+
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'), 'ios');
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), 'ios');
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0), 'desktop');
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36'), 'android');
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'), 'desktop');
+
+  assert.equal(getPwaInstallState({ isStandalone: true, hasDeferredPrompt: true }), 'installed');
+  assert.equal(getPwaInstallState({ isStandalone: true, hasDeferredPrompt: false }), 'installed');
+  assert.equal(getPwaInstallState({ isStandalone: false, hasDeferredPrompt: true }), 'prompt');
+  assert.equal(getPwaInstallState({ isStandalone: false, hasDeferredPrompt: false }), 'guide');
+});

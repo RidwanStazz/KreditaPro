@@ -25,6 +25,7 @@ import {
 } from '../../utils/storage';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { CurrencyInput } from '../ui/CurrencyInput';
+import { PWAInstallButton } from '../ui/PWAInstallButton';
 
 interface LaporanPengaturanViewProps {
   state: AppState;
@@ -572,6 +573,9 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Install Aplikasi (PWA / WebAPK) */}
+      <PWAInstallButton variant="card" />
 
       {/* 4. Backup, Restore & Reset */}
       <section className="bg-gradient-to-r from-amber-50/60 to-white border border-amber-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
