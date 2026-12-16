@@ -157,3 +157,19 @@ export function generateId(prefix: string): string {
   const time = Date.now().toString(36).slice(-4).toUpperCase();
   return `${prefix}-${time}${rand}`;
 }
+
+export function buildReceiptPdfTitle(params: {
+  namaDebitur: string;
+  cicilanKe: number;
+  isPelunasanPinjaman?: boolean;
+}): string {
+  const safeName =
+    params.namaDebitur
+      .replace(/[/\\:*?"<>|\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Debitur';
+  if (params.isPelunasanPinjaman) {
+    return `${safeName} - Pelunasan Lunas`;
+  }
+  return `${safeName} - Cicilan ke-${params.cicilanKe}`;
+}

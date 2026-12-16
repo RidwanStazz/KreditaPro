@@ -156,13 +156,13 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       </div>
 
       {/* 1. Laporan Laba Rugi */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3 min-w-0">
             <span className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4" />
             </span>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900">
                 Laporan Laba Rugi (Profit & Loss)
               </h2>
@@ -172,9 +172,9 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2">
-              <label htmlFor="lap-dari" className="text-xs text-slate-500">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
+              <label htmlFor="lap-dari" className="text-xs text-slate-500 shrink-0">
                 Dari
               </label>
               <input
@@ -182,11 +182,11 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                 type="date"
                 value={dariTanggal}
                 onChange={(e) => setDariTanggal(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                className="w-full min-w-0 px-2 py-1.5 text-xs border border-slate-300 rounded-lg"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <label htmlFor="lap-sampai" className="text-xs text-slate-500">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
+              <label htmlFor="lap-sampai" className="text-xs text-slate-500 shrink-0">
                 s/d
               </label>
               <input
@@ -194,69 +194,69 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                 type="date"
                 value={sampaiTanggal}
                 onChange={(e) => setSampaiTanggal(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                className="w-full min-w-0 px-2 py-1.5 text-xs border border-slate-300 rounded-lg"
               />
             </div>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
               Export Laporan CSV
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2.5 text-sm">
-            <div className="flex justify-between py-2 border-b border-slate-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div className="space-y-2.5 text-xs sm:text-sm min-w-0">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Pendapatan Bunga Masuk</span>
-              <span className="font-mono-tabular font-semibold text-slate-900">
+              <span className="font-mono-tabular font-semibold text-slate-900 shrink-0 text-right">
                 {formatRupiah(labaRugi.pendapatanBunga)}
               </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Pendapatan Biaya Admin</span>
-              <span className="font-mono-tabular font-semibold text-slate-900">
+              <span className="font-mono-tabular font-semibold text-slate-900 shrink-0 text-right">
                 {formatRupiah(labaRugi.pendapatanAdmin)}
               </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Pendapatan Denda Keterlambatan</span>
-              <span className="font-mono-tabular font-semibold text-slate-900">
+              <span className="font-mono-tabular font-semibold text-slate-900 shrink-0 text-right">
                 {formatRupiah(labaRugi.pendapatanDenda)}
               </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-200 font-semibold">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-200 font-semibold">
               <span className="text-slate-900">Total Pendapatan Kotor</span>
-              <span className="font-mono-tabular text-indigo-700">
+              <span className="font-mono-tabular text-indigo-700 shrink-0 text-right">
                 {formatRupiah(labaRugi.totalPendapatan)}
               </span>
             </div>
           </div>
 
-          <div className="space-y-2.5 text-sm">
-            <div className="flex justify-between py-2 border-b border-slate-100">
+          <div className="space-y-2.5 text-xs sm:text-sm min-w-0">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Biaya Operasional</span>
-              <span className="font-mono-tabular font-semibold text-rose-600">
+              <span className="font-mono-tabular font-semibold text-rose-600 shrink-0 text-right">
                 - {formatRupiah(labaRugi.biayaOperasional)}
               </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Total Pencairan Pinjaman (Periode)</span>
-              <span className="font-mono-tabular text-slate-700">
+              <span className="font-mono-tabular text-slate-700 shrink-0 text-right">
                 {formatRupiah(labaRugi.totalPencairan)}
               </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
               <span className="text-slate-600">Total Angsuran Masuk (Periode)</span>
-              <span className="font-mono-tabular text-slate-700">
+              <span className="font-mono-tabular text-slate-700 shrink-0 text-right">
                 {formatRupiah(labaRugi.totalPembayaranMasuk)}
               </span>
             </div>
             <div
-              className={`flex justify-between py-3 px-3.5 border rounded-lg font-bold ${
+              className={`flex justify-between gap-3 py-3 px-3.5 border rounded-lg font-bold ${
                 labaRugi.labaBersih >= 0
                   ? 'bg-gradient-to-r from-emerald-50 to-white border-emerald-200'
                   : 'bg-gradient-to-r from-rose-50 to-white border-rose-200'
@@ -264,7 +264,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
             >
               <span className="text-slate-900">Laba Bersih Operasional</span>
               <span
-                className={`font-mono-tabular ${
+                className={`font-mono-tabular shrink-0 text-right ${
                   labaRugi.labaBersih >= 0 ? 'text-emerald-700' : 'text-rose-600'
                 }`}
               >
@@ -276,16 +276,16 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       </section>
 
       {/* 2. Koneksi Database Cloudflare D1 */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
           <span className="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
             <Cloud className="w-4 h-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
               Koneksi Database Cloudflare D1
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 break-words">
               Biarkan API Base URL kosong untuk memakai endpoint relative <code className="font-mono-tabular text-sky-700 bg-sky-50 px-1 rounded">/api/sync</code> di Cloudflare Pages, atau isi URL Workers manual. Auto-sync aktif otomatis jika Secret Key diisi.
             </p>
           </div>
@@ -374,17 +374,17 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       {/* 3. Profil Usaha, Template WA & Kunci PIN */}
       <form
         onSubmit={handleSavePengaturan}
-        className="bg-white border border-slate-200 rounded-xl p-5 space-y-5"
+        className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-5"
       >
         <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
           <span className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
             <Building2 className="w-4 h-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
               Profil Usaha, Template WhatsApp & Keamanan PIN
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 break-words">
               Placeholder tersedia: <code className="font-mono-tabular text-indigo-700">{'{nama}'}</code>,{' '}
               <code className="font-mono-tabular text-indigo-700">{'{id_pinjaman}'}</code>,{' '}
               <code className="font-mono-tabular text-indigo-700">{'{cicilan_ke}'}</code>,{' '}
@@ -520,7 +520,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
 
         {/* Kunci PIN */}
         <div className="p-4 bg-violet-50/70 border border-violet-200/80 rounded-lg space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-md bg-violet-100 text-violet-700 flex items-center justify-center">
                 <Lock className="w-3.5 h-3.5" />
@@ -574,12 +574,12 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       </form>
 
       {/* 4. Backup, Restore & Reset */}
-      <section className="bg-gradient-to-r from-amber-50/60 to-white border border-amber-200/80 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
+      <section className="bg-gradient-to-r from-amber-50/60 to-white border border-amber-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3 min-w-0">
           <span className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
             <DatabaseBackup className="w-4 h-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900">
               Backup, Restore & Reset Data Lokal
             </h2>
@@ -589,7 +589,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           <button
             type="button"
             onClick={handleExportBackup}

@@ -22,33 +22,47 @@
   font-variant-numeric: tabular-nums;
 }
 
+.receipt-print-portal {
+  display: none;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: A4 portrait;
+    margin: 0;
   }
-  .print-modal-shell {
-    position: static !important;
-    max-height: none !important;
-    overflow: visible !important;
-    background: transparent !important;
+
+  html,
+  body {
+    margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-receipt #root {
+    display: none !important;
+  }
+
+  body.printing-receipt > .receipt-print-portal {
     display: block !important;
-  }
-  #kwitansi-print-area,
-  #kwitansi-print-area * {
-    visibility: visible;
-  }
-  #kwitansi-print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 24px;
+    width: 100% !important;
+    padding: 14mm 18mm !important;
+    box-sizing: border-box !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    box-shadow: none !important;
-    border: none !important;
   }
+
+  .receipt-print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .no-print {
     display: none !important;
   }

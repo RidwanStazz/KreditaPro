@@ -187,7 +187,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 z-30">
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
@@ -325,35 +325,37 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Content Column */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0 pb-16 lg:pb-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-3 sm:gap-6">
-          <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-xl">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0 max-w-xl">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0"
+              className="lg:hidden p-2 -ml-1.5 sm:-ml-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             {/* Global Search */}
-            <div ref={searchContainerRef} className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                aria-label="Cari nama debitur atau ID pinjaman"
-                value={searchQuery}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchFocused(true);
-                }}
-                placeholder="Cari debitur / ID..."
-                className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-colors"
-              />
+            <div ref={searchContainerRef} className="sm:relative flex-1 min-w-0">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  aria-label="Cari nama debitur atau ID pinjaman"
+                  value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  placeholder="Cari debitur / ID..."
+                  className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-colors"
+                />
+              </div>
 
               {searchFocused && searchQuery.trim().length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-40 max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <div className="absolute left-3 right-3 sm:left-0 sm:right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-40 max-h-80 overflow-y-auto divide-y divide-slate-100">
                   {!hasSearchResults ? (
                     <div className="p-4 text-xs text-slate-500 text-center">
                       Tidak ada debitur atau pinjaman untuk "{searchQuery}".
@@ -374,15 +376,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 setSearchQuery('');
                                 onOpenDebiturDetail(d.id);
                               }}
-                              className="w-full flex items-center justify-between px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
                             >
-                              <div>
-                                <div className="text-sm font-medium text-slate-900">{d.nama}</div>
-                                <div className="text-xs text-slate-500">
+                              <div className="min-w-0">
+                                <div className="text-sm font-medium text-slate-900 truncate">{d.nama}</div>
+                                <div className="text-xs text-slate-500 truncate">
                                   {d.noWa} · {d.pekerjaan}
                                 </div>
                               </div>
-                              <span className="text-xs font-mono-tabular text-slate-400">
+                              <span className="text-xs font-mono-tabular text-slate-400 shrink-0">
                                 {d.id}
                               </span>
                             </button>
@@ -403,18 +405,18 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 setSearchQuery('');
                                 onOpenPinjamanDetail(pinjaman.id);
                               }}
-                              className="w-full flex items-center justify-between px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
                             >
-                              <div>
-                                <div className="text-sm font-medium text-slate-900">
+                              <div className="min-w-0">
+                                <div className="text-sm font-medium text-slate-900 truncate">
                                   <span className="font-mono-tabular">{pinjaman.id}</span> ·{' '}
                                   {debitur?.nama ?? 'Debitur'}
                                 </div>
-                                <div className="text-xs text-slate-500">
+                                <div className="text-xs text-slate-500 truncate">
                                   Pokok {formatRupiah(pinjaman.pokok)} · {formatTanggalID(pinjaman.tanggalPinjam)}
                                 </div>
                               </div>
-                              <span className="text-xs font-medium text-indigo-600">
+                              <span className="text-xs font-medium text-indigo-600 shrink-0 capitalize">
                                 {pinjaman.status}
                               </span>
                             </button>
@@ -452,7 +454,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                <div className="absolute right-0 top-full mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">
@@ -585,7 +587,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         {/* Viewport Content */}
-        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-4 lg:p-6 max-w-[1440px] w-full min-w-0 mx-auto overflow-x-clip">
           {children}
         </main>
       </div>

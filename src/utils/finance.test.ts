@@ -7,7 +7,14 @@ import {
   hitungSkorKreditDebitur,
   kalkulasiSemuaCicilan,
 } from './finance';
-import { formatInputRibuan, formatRupiah, formatTanggalID, normalizeWaPhone, parseInputRibuan } from './format';
+import {
+  buildReceiptPdfTitle,
+  formatInputRibuan,
+  formatRupiah,
+  formatTanggalID,
+  normalizeWaPhone,
+  parseInputRibuan,
+} from './format';
 import { createSeedData } from '../data/seed';
 import { isValidAppState } from './storage';
 
@@ -159,4 +166,23 @@ test('validateProofFileMetadata accepts valid images/PDFs and rejects oversized/
   assert.equal(isPdfDataUrl('data:application/pdf;base64,JVBERi0='), true);
   assert.equal(isPdfDataUrl('data:image/jpeg;base64,/9j/4AAQ'), false);
   assert.equal(isPdfDataUrl(null), false);
+});
+
+test('buildReceiptPdfTitle formats debtor name and installment number cleanly', () => {
+  assert.equal(
+    buildReceiptPdfTitle({ namaDebitur: 'Diar', cicilanKe: 1 }),
+    'Diar - Cicilan ke-1'
+  );
+  assert.equal(
+    buildReceiptPdfTitle({ namaDebitur: 'Maya Puspitasari', cicilanKe: 2, isPelunasanPinjaman: true }),
+    'Maya Puspitasari - Pelunasan Lunas'
+  );
+  assert.equal(
+    buildReceiptPdfTitle({ namaDebitur: 'Budi / Santoso:*?  ', cicilanKe: 3 }),
+    'Budi Santoso - Cicilan ke-3'
+  );
+  assert.equal(
+    buildReceiptPdfTitle({ namaDebitur: '   ', cicilanKe: 1 }),
+    'Debitur - Cicilan ke-1'
+  );
 });

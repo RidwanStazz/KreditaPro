@@ -156,7 +156,7 @@ export const KasView: React.FC<KasViewProps> = ({
       </div>
 
       {/* Filter Bar */}
-      <div className="inline-flex items-center gap-1.5 p-1 bg-slate-200/80 rounded-lg">
+      <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-slate-200/80 rounded-lg w-full sm:w-auto">
         {(['semua', 'masuk', 'keluar'] as const).map((t) => {
           const activeClass =
             t === 'masuk'
@@ -169,13 +169,21 @@ export const KasView: React.FC<KasViewProps> = ({
               key={t}
               type="button"
               onClick={() => setFilterTipe(t)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize ${
+              className={`px-2 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize text-center truncate ${
                 filterTipe === t
                   ? activeClass
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
-              {t === 'semua' ? 'Semua Mutasi' : t === 'masuk' ? 'Kas Masuk' : 'Kas Keluar'}
+              {t === 'semua' ? (
+                <>
+                  Semua<span className="hidden sm:inline"> Mutasi</span>
+                </>
+              ) : t === 'masuk' ? (
+                'Kas Masuk'
+              ) : (
+                'Kas Keluar'
+              )}
             </button>
           );
         })}
@@ -188,7 +196,70 @@ export const KasView: React.FC<KasViewProps> = ({
             Belum ada catatan mutasi kas.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile Card List */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {filteredRows.map((row) => (
+              <div
+                key={row.id}
+                className={`p-4 space-y-2.5 ${
+                  row.tipe === 'masuk' ? 'bg-emerald-50/15' : 'bg-rose-50/15'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    {row.tipe === 'masuk' ? (
+                      <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <ArrowDownLeft className="w-4 h-4" />
+                      </span>
+                    ) : (
+                      <span className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-slate-900 break-words">
+                        {row.kategori}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5 break-words">
+                        {row.keterangan}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={`text-sm font-mono-tabular font-bold shrink-0 text-right ${
+                      row.tipe === 'masuk' ? 'text-emerald-700' : 'text-rose-600'
+                    }`}
+                  >
+                    {row.tipe === 'masuk' ? '+' : '-'} {formatRupiah(row.nominal)}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+                  <div className="min-w-0 truncate">
+                    {formatTanggalID(row.tanggal)}{' '}
+                    <span className="font-mono-tabular text-[11px] text-slate-400">· {row.id}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono-tabular font-semibold text-slate-800">
+                      Saldo {formatRupiah(row.saldoBerjalan)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(row)}
+                      aria-label={`Hapus mutasi ${row.id}`}
+                      className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
@@ -255,6 +326,7 @@ export const KasView: React.FC<KasViewProps> = ({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

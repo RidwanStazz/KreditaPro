@@ -232,11 +232,11 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveFilter(tab.id)}
-                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors min-w-0 ${
                       active ? tab.activeClass : tab.inactiveClass
                     }`}
                   >
-                    <span>{tab.label}</span>
+                    <span className="truncate">{tab.label}</span>
                     <span
                       className={`px-1.5 py-0.5 rounded font-mono-tabular text-[11px] font-bold ${
                         active ? tab.badgeActiveClass : tab.badgeInactiveClass
@@ -349,13 +349,13 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                       <div className="text-xs text-slate-500 font-mono-tabular">
                         Pokok {formatRupiah(item.cicilan.pokok)} + Bunga {formatRupiah(item.cicilan.bunga)}
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2">
                         <a
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => onTagihWa(item.cicilan.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           Tagih WA
@@ -363,7 +363,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onCatatBayar(item)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
                         >
                           <CreditCard className="w-3.5 h-3.5" />
                           Catat Bayar
@@ -378,8 +378,8 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
         </section>
 
         {/* Right: Interactive Monthly Calendar */}
-        <section className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between">
+        <section className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
                 <CalendarIcon className="w-4 h-4" />
@@ -531,7 +531,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                       >
                         {item.debitur?.nama ?? 'Debitur'}
                       </button>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 break-words">
                         {item.pinjaman.id} · Ke-{item.cicilan.cicilanKe} ·{' '}
                         <span
                           className={

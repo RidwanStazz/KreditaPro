@@ -71,15 +71,15 @@ export const ProofModal: React.FC<ProofModalProps> = ({
     >
       <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-sky-50/60">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
               <ImageIcon className="w-4 h-4" />
             </span>
-            <div>
-              <h3 id="proof-modal-title" className="text-base font-semibold text-slate-900">
+            <div className="min-w-0">
+              <h3 id="proof-modal-title" className="text-base font-semibold text-slate-900 truncate">
                 Bukti Pembayaran Angsuran
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 break-words">
                 {debitur?.nama ?? 'Debitur'} · {pinjaman.id} · Cicilan ke-{cicilan.cicilanKe}/
                 {pinjaman.jumlahTenor}
               </p>
@@ -214,7 +214,7 @@ export const ProofModal: React.FC<ProofModalProps> = ({
           )}
         </div>
 
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
           {cicilan.jumlahDibayar > 0 && onOpenReceipt ? (
             <button
               type="button"
