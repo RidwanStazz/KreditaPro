@@ -8,6 +8,7 @@ import {
   CreditCard,
   Eye,
   FastForward,
+  FileText,
   Image as ImageIcon,
   MessageCircle,
   Percent,
@@ -29,12 +30,30 @@ import type {
   Pinjaman,
   SkemaTenor,
 } from '../../types';
-import { buatPesanWaTagihan, generateJadwalCicilan } from '../../utils/finance';
-import { buildWaLink, formatRupiah, formatTanggalID, getTodayISO } from '../../utils/format';
+import {
+  buatPesanWaTagihan,
+  generateJadwalCicilan,
+  resizeTanggalManualList,
+  stepDateBySkema,
+  validateJadwalJatuhTempo,
+  type ContractPayload,
+} from '../../utils/finance';
+import {
+  addDaysISO,
+  addMonthsISO,
+  buildWaLink,
+  diffDaysISO,
+  formatRupiah,
+  formatSkemaTenorLabel,
+  formatTanggalID,
+  getTodayISO,
+  isValidISODate,
+} from '../../utils/format';
 import type { PaymentActionMode } from '../modals/PaymentModal';
 import { ProofModal } from '../modals/ProofModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { CurrencyInput } from '../ui/CurrencyInput';
+import { TenorScheduleFields, type CustomTenorMode } from './TenorScheduleFields';
 
 interface PinjamanViewProps {
   pinjamanList: Pinjaman[];
@@ -52,6 +71,9 @@ interface PinjamanViewProps {
     pokok: number;
     skemaTenor: SkemaTenor;
     jumlahTenor: number;
+    intervalHari?: number;
+    tanggalJatuhTempoPertama?: string;
+    tanggalJatuhTempoCustom?: string[];
     metodeBunga: MetodeBunga;
     nilaiBunga: number;
     biayaAdmin: number;
@@ -66,6 +88,8 @@ interface PinjamanViewProps {
   onOpenPaymentModal: (item: CicilanTerkalkulasi, mode: PaymentActionMode) => void;
   onOpenReceipt: (item: CicilanTerkalkulasi) => void;
   onOpenLoanReceipt: (pinjamanId: string) => void;
+  onOpenLoanContract: (pinjamanId: string) => void;
+  onPreviewDraftContract: (contract: ContractPayload, onConfirmSave: () => void) => void;
   onUpdateCicilanBukti: (
     cicilanId: string,
     buktiBayar: string | null,
@@ -90,6 +114,8 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
   onOpenPaymentModal,
   onOpenReceipt,
   onOpenLoanReceipt,
+  onOpenLoanContract,
+  onPreviewDraftContract,
   onUpdateCicilanBukti,
   onTagihWa,
 }) => {
@@ -103,6 +129,13 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
   const [pokok, setPokok] = useState(5000000);
   const [skemaTenor, setSkemaTenor] = useState<SkemaTenor>('bulanan');
   const [jumlahTenor, setJumlahTenor] = useState(3);
+  const [durasiSekaliBayar, setDurasiSekaliBayar] = useState(14);
+  const [intervalHari, setIntervalHari] = useState(10);
+  const [customMode, setCustomMode] = useState<CustomTenorMode>('interval');
+  const [pakaiCustomJatuhTempo, setPakaiCustomJatuhTempo] = useState(false);
+  const [ubahPerTenor, setUbahPerTenor] = useState(false);
+  const [tanggalJatuhTempoPertama, setTanggalJatuhTempoPertama] = useState('');
+  const [tanggalManual, setTanggalManual] = useState<string[]>([]);
   const [metodeBunga, setMetodeBunga] = useState<MetodeBunga>('flat_persen');
   const [nilaiBunga, setNilaiBunga] = useState(3);
   const [biayaAdmin, setBiayaAdmin] = useState(100000);
@@ -127,6 +160,48 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
 
   const debiturMap = useMemo(() => new Map(debiturList.map((d) => [d.id, d])), [debiturList]);
 
+  const dueDateByLoanMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of allCicilan) {
+      const current = map.get(item.pinjaman.id);
+      if (!current || item.cicilan.tanggalJatuhTempo > current) {
+        map.set(item.pinjaman.id, item.cicilan.tanggalJatuhTempo);
+      }
+    }
+    return map;
+  }, [allCicilan]);
+
+  const isManualScheduleActive =
+    (skemaTenor === 'custom' && customMode === 'manual') ||
+    (skemaTenor !== 'custom' &&
+      skemaTenor !== 'sekali_bayar' &&
+      pakaiCustomJatuhTempo &&
+      ubahPerTenor &&
+      jumlahTenor > 1);
+
+  const effectiveAnchorDate = useMemo(() => {
+    if (skemaTenor === 'sekali_bayar') {
+      if (tanggalJatuhTempoPertama) return tanggalJatuhTempoPertama;
+      return isValidISODate(tanggalPinjam)
+        ? addDaysISO(tanggalPinjam, Math.max(0, durasiSekaliBayar))
+        : '';
+    }
+    if (skemaTenor === 'custom' && customMode === 'interval') {
+      return tanggalJatuhTempoPertama || undefined;
+    }
+    if (skemaTenor !== 'custom' && pakaiCustomJatuhTempo) {
+      return tanggalJatuhTempoPertama || undefined;
+    }
+    return undefined;
+  }, [
+    skemaTenor,
+    tanggalJatuhTempoPertama,
+    tanggalPinjam,
+    durasiSekaliBayar,
+    customMode,
+    pakaiCustomJatuhTempo,
+  ]);
+
   // Real-time amortization calculation
   const simulasi = useMemo(() => {
     return generateJadwalCicilan({
@@ -134,12 +209,105 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
       tanggalPinjam,
       skemaTenor,
       jumlahTenor,
+      intervalHari: skemaTenor === 'custom' ? Math.max(1, intervalHari || 1) : undefined,
+      tanggalJatuhTempoPertama: effectiveAnchorDate || undefined,
+      tanggalJatuhTempoCustom: isManualScheduleActive ? tanggalManual : undefined,
       metodeBunga,
       nilaiBunga,
       biayaAdmin,
       biayaAdminTipe,
     });
-  }, [pokok, tanggalPinjam, skemaTenor, jumlahTenor, metodeBunga, nilaiBunga, biayaAdmin, biayaAdminTipe]);
+  }, [
+    pokok,
+    tanggalPinjam,
+    skemaTenor,
+    jumlahTenor,
+    intervalHari,
+    effectiveAnchorDate,
+    isManualScheduleActive,
+    tanggalManual,
+    metodeBunga,
+    nilaiBunga,
+    biayaAdmin,
+    biayaAdminTipe,
+  ]);
+
+  const totalDurasiSimulasiHari = useMemo(() => {
+    const last = simulasi.jadwal[simulasi.jadwal.length - 1];
+    if (!last || !isValidISODate(tanggalPinjam) || !isValidISODate(last.tanggalJatuhTempo)) {
+      return null;
+    }
+    return diffDaysISO(tanggalPinjam, last.tanggalJatuhTempo);
+  }, [simulasi.jadwal, tanggalPinjam]);
+
+  const buildDefaultScheduleDates = (
+    skema: SkemaTenor,
+    tenorCount: number,
+    anchor?: string,
+    stepDays = intervalHari
+  ) => {
+    return generateJadwalCicilan({
+      pokok: 1,
+      tanggalPinjam,
+      skemaTenor: skema,
+      jumlahTenor: tenorCount,
+      intervalHari: skema === 'custom' ? Math.max(1, stepDays || 1) : undefined,
+      tanggalJatuhTempoPertama: anchor,
+      metodeBunga: 'nominal_rp',
+      nilaiBunga: 0,
+      biayaAdmin: 0,
+      biayaAdminTipe: 'potong_cair',
+    }).jadwal.map((r) => r.tanggalJatuhTempo);
+  };
+
+  const handleTanggalPinjamChange = (nextDate: string) => {
+    setTanggalPinjam(nextDate);
+    if (skemaTenor === 'sekali_bayar' && isValidISODate(nextDate)) {
+      setTanggalJatuhTempoPertama(addDaysISO(nextDate, Math.max(0, durasiSekaliBayar)));
+    }
+  };
+
+  const handleSkemaChange = (nextSkema: SkemaTenor) => {
+    setSkemaTenor(nextSkema);
+    setFormError('');
+    setUbahPerTenor(false);
+    setTanggalManual([]);
+    if (nextSkema === 'sekali_bayar') {
+      setPakaiCustomJatuhTempo(false);
+      setTanggalJatuhTempoPertama(
+        isValidISODate(tanggalPinjam)
+          ? addDaysISO(tanggalPinjam, Math.max(1, durasiSekaliBayar || 14))
+          : ''
+      );
+    } else if (nextSkema === 'custom') {
+      setPakaiCustomJatuhTempo(false);
+      setCustomMode('interval');
+      setTanggalJatuhTempoPertama('');
+    } else {
+      setPakaiCustomJatuhTempo(false);
+      setTanggalJatuhTempoPertama('');
+    }
+  };
+
+  const handleJumlahTenorChange = (nextTenor: number) => {
+    const safeTenor = Math.max(1, Math.min(120, Math.round(nextTenor || 1)));
+    setJumlahTenor(safeTenor);
+    if (isManualScheduleActive) {
+      setTanggalManual((prev) =>
+        resizeTanggalManualList(
+          prev,
+          safeTenor,
+          tanggalPinjam,
+          skemaTenor,
+          Math.max(1, intervalHari || 10)
+        )
+      );
+    }
+    if (safeTenor <= 1 && ubahPerTenor) {
+      setUbahPerTenor(false);
+      setTanggalManual([]);
+    }
+  };
 
   const filteredLoans = useMemo(() => {
     return pinjamanList.filter((p) => (statusFilter === 'semua' ? true : p.status === statusFilter));
@@ -156,28 +324,60 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
     return { pinjaman, debitur, cicilan };
   }, [selectedPinjamanId, pinjamanList, debiturMap, allCicilan]);
 
-  const handleSaveLoan = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndBuildLoanPayload = () => {
     setFormError('');
     if (!debiturId) {
       setFormError('Pilih debitur terlebih dahulu.');
-      return;
+      return null;
     }
     if (pokok <= 0) {
       setFormError('Pokok pinjaman harus lebih dari Rp 0.');
-      return;
+      return null;
     }
     if (skemaTenor !== 'sekali_bayar' && jumlahTenor < 1) {
       setFormError('Jumlah tenor minimal 1.');
-      return;
+      return null;
+    }
+    if (skemaTenor === 'custom' && customMode === 'interval' && (!intervalHari || intervalHari < 1)) {
+      setFormError('Jarak antar tenor minimal 1 hari.');
+      return null;
+    }
+    if (skemaTenor === 'sekali_bayar' && !isValidISODate(effectiveAnchorDate)) {
+      setFormError('Pilih tanggal jatuh tempo yang valid.');
+      return null;
+    }
+    if (
+      skemaTenor !== 'custom' &&
+      skemaTenor !== 'sekali_bayar' &&
+      pakaiCustomJatuhTempo &&
+      !ubahPerTenor &&
+      !isValidISODate(tanggalJatuhTempoPertama)
+    ) {
+      setFormError('Pilih tanggal jatuh tempo ke-1 yang valid.');
+      return null;
     }
 
-    onCreatePinjaman({
+    const datesToValidate = isManualScheduleActive
+      ? Array.from({ length: Math.max(1, jumlahTenor) }, (_, idx) => tanggalManual[idx] ?? '')
+      : simulasi.jadwal.map((r) => r.tanggalJatuhTempo);
+    const scheduleError = validateJadwalJatuhTempo(tanggalPinjam, datesToValidate);
+    if (scheduleError) {
+      setFormError(scheduleError);
+      return null;
+    }
+
+    return {
       debiturId,
       tanggalPinjam,
       pokok,
       skemaTenor,
       jumlahTenor: skemaTenor === 'sekali_bayar' ? 1 : jumlahTenor,
+      intervalHari:
+        skemaTenor === 'custom' && customMode === 'interval'
+          ? Math.max(1, Math.round(intervalHari))
+          : undefined,
+      tanggalJatuhTempoPertama: !isManualScheduleActive ? effectiveAnchorDate || undefined : undefined,
+      tanggalJatuhTempoCustom: isManualScheduleActive ? datesToValidate : undefined,
       metodeBunga,
       nilaiBunga,
       biayaAdmin,
@@ -190,10 +390,54 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             jenis: agunanJenis,
             deskripsi: agunanDeskripsi.trim() || '-',
             nilai: agunanNilai,
-            status: 'ditahan',
+            status: 'ditahan' as const,
           }
         : null,
-    });
+    };
+  };
+
+  const handleSaveLoan = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = validateAndBuildLoanPayload();
+    if (!payload) return;
+    onCreatePinjaman(payload);
+  };
+
+  const handlePreviewContract = () => {
+    const payload = validateAndBuildLoanPayload();
+    if (!payload) return;
+    const debitur = debiturMap.get(payload.debiturId);
+    const draftContract: ContractPayload = {
+      idPinjaman: 'DRAF',
+      isDraft: true,
+      tanggalPinjam: payload.tanggalPinjam,
+      debitur: {
+        nama: debitur?.nama ?? 'Debitur',
+        noWa: debitur?.noWa ?? '',
+        nik: debitur?.nik ?? '',
+        alamat: debitur?.alamat ?? '',
+        pekerjaan: debitur?.pekerjaan ?? '',
+        kontakDarurat: debitur?.kontakDarurat ?? '',
+      },
+      pokok: payload.pokok,
+      biayaAdmin: payload.biayaAdmin,
+      biayaAdminTipe: payload.biayaAdminTipe,
+      danaCairBersih: simulasi.danaCairBersih,
+      totalPokokDitagih: simulasi.totalPokok,
+      totalBunga: simulasi.totalBunga,
+      totalTagihan: simulasi.totalTagihan,
+      skemaTenor: payload.skemaTenor,
+      jumlahTenor: payload.jumlahTenor,
+      intervalHari: payload.intervalHari,
+      metodeBunga: payload.metodeBunga,
+      nilaiBunga: payload.nilaiBunga,
+      dendaTipe: payload.dendaTipe,
+      dendaNilai: payload.dendaNilai,
+      gracePeriod: payload.gracePeriod,
+      agunan: payload.agunan,
+      jadwal: simulasi.jadwal,
+    };
+    onPreviewDraftContract(draftContract, () => onCreatePinjaman(payload));
   };
 
   // DETAIL PINJAMAN VIEW
@@ -233,12 +477,31 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 break-words">
-                Cair {formatTanggalID(pinjaman.tanggalPinjam)} · {pinjaman.jumlahTenor}x {pinjaman.skemaTenor}
+                Cair {formatTanggalID(pinjaman.tanggalPinjam)} ·{' '}
+                {formatSkemaTenorLabel(
+                  pinjaman,
+                  cicilan[cicilan.length - 1]?.cicilan.tanggalJatuhTempo
+                )}
+                {cicilan.length === 1
+                  ? ` · Jatuh tempo ${formatTanggalID(cicilan[0].cicilan.tanggalJatuhTempo)}`
+                  : cicilan.length > 1
+                  ? ` · ${formatTanggalID(cicilan[0].cicilan.tanggalJatuhTempo)} – ${formatTanggalID(
+                      cicilan[cicilan.length - 1].cicilan.tanggalJatuhTempo
+                    )}`
+                  : ''}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenLoanContract(pinjaman.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Kontrak Pinjaman
+            </button>
             {pinjaman.status === 'lunas' && (
               <button
                 type="button"
@@ -796,6 +1059,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
           {/* Form Input */}
           <form
             onSubmit={handleSaveLoan}
+            noValidate
             className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 min-w-0"
           >
             <h2 className="text-sm font-semibold text-slate-900 pb-2.5 border-b border-slate-100 flex items-center gap-2.5">
@@ -841,31 +1105,32 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                   id="loan-tanggal"
                   type="date"
                   value={tanggalPinjam}
-                  onChange={(e) => setTanggalPinjam(e.target.value)}
+                  onChange={(e) => handleTanggalPinjamChange(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
+              <div className="min-w-0">
                 <label htmlFor="loan-skema" className="block text-xs font-medium text-slate-700 mb-1.5">
                   Skema Tenor
                 </label>
                 <select
                   id="loan-skema"
                   value={skemaTenor}
-                  onChange={(e) => setSkemaTenor(e.target.value as SkemaTenor)}
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg"
+                  onChange={(e) => handleSkemaChange(e.target.value as SkemaTenor)}
+                  className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg"
                 >
                   <option value="bulanan">Bulanan</option>
                   <option value="mingguan">Mingguan</option>
                   <option value="harian">Harian</option>
-                  <option value="sekali_bayar">Sekali Bayar (1 Bulan)</option>
+                  <option value="sekali_bayar">Sekali Bayar (Custom)</option>
+                  <option value="custom">Custom (Bebas)</option>
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label htmlFor="loan-tenor" className="block text-xs font-medium text-slate-700 mb-1.5">
                   Jumlah Tenor
                 </label>
@@ -876,11 +1141,129 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                   max={120}
                   disabled={skemaTenor === 'sekali_bayar'}
                   value={skemaTenor === 'sekali_bayar' ? 1 : jumlahTenor}
-                  onChange={(e) => setJumlahTenor(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-3 py-2 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg disabled:bg-slate-50"
+                  onChange={(e) => handleJumlahTenorChange(Number(e.target.value))}
+                  className="w-full min-w-0 px-3 py-2 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg disabled:bg-slate-50"
                 />
               </div>
             </div>
+
+            <TenorScheduleFields
+              skemaTenor={skemaTenor}
+              tanggalPinjam={tanggalPinjam}
+              jumlahTenor={jumlahTenor}
+              durasiSekaliBayar={durasiSekaliBayar}
+              intervalHari={intervalHari}
+              customMode={customMode}
+              pakaiCustomJatuhTempo={pakaiCustomJatuhTempo}
+              ubahPerTenor={ubahPerTenor}
+              tanggalJatuhTempoPertama={tanggalJatuhTempoPertama}
+              tanggalManual={tanggalManual}
+              onChangeDurasiSekaliBayar={(hari) => {
+                setDurasiSekaliBayar(hari);
+                if (formError) setFormError('');
+                if (isValidISODate(tanggalPinjam) && hari >= 0) {
+                  setTanggalJatuhTempoPertama(addDaysISO(tanggalPinjam, hari));
+                }
+              }}
+              onChangeTanggalSekaliBayar={(tgl) => {
+                setTanggalJatuhTempoPertama(tgl);
+                if (formError) setFormError('');
+                if (isValidISODate(tanggalPinjam) && isValidISODate(tgl)) {
+                  setDurasiSekaliBayar(Math.max(0, diffDaysISO(tanggalPinjam, tgl)));
+                }
+              }}
+              onSelectSekaliBayarBulan={() => {
+                if (!isValidISODate(tanggalPinjam)) return;
+                if (formError) setFormError('');
+                const next = addMonthsISO(tanggalPinjam, 1);
+                setTanggalJatuhTempoPertama(next);
+                setDurasiSekaliBayar(Math.max(1, diffDaysISO(tanggalPinjam, next)));
+              }}
+              onChangeCustomMode={(mode) => {
+                setCustomMode(mode);
+                setFormError('');
+                if (mode === 'manual') {
+                  setTanggalManual(simulasi.jadwal.map((r) => r.tanggalJatuhTempo));
+                }
+              }}
+              onChangeIntervalHari={(hari) => {
+                setIntervalHari(hari);
+                if (formError) setFormError('');
+              }}
+              onSelectIntervalPreset={(hari) => {
+                setIntervalHari(hari);
+                setTanggalJatuhTempoPertama('');
+                if (formError) setFormError('');
+              }}
+              onChangeTanggalPertama={(tgl) => {
+                setTanggalJatuhTempoPertama(tgl);
+                if (formError) setFormError('');
+                if (ubahPerTenor && isValidISODate(tgl)) {
+                  setTanggalManual(buildDefaultScheduleDates(skemaTenor, jumlahTenor, tgl));
+                }
+              }}
+              onResetTanggalPertama={() => {
+                if (formError) setFormError('');
+                if (skemaTenor === 'custom') {
+                  setTanggalJatuhTempoPertama('');
+                } else {
+                  const defaultFirst = isValidISODate(tanggalPinjam)
+                    ? stepDateBySkema(tanggalPinjam, skemaTenor, 1)
+                    : '';
+                  setTanggalJatuhTempoPertama(defaultFirst);
+                  if (ubahPerTenor) {
+                    setTanggalManual(buildDefaultScheduleDates(skemaTenor, jumlahTenor));
+                  }
+                }
+              }}
+              onTogglePakaiCustom={(checked) => {
+                setPakaiCustomJatuhTempo(checked);
+                setFormError('');
+                if (checked) {
+                  const defaultFirst =
+                    simulasi.jadwal[0]?.tanggalJatuhTempo ||
+                    (isValidISODate(tanggalPinjam)
+                      ? stepDateBySkema(tanggalPinjam, skemaTenor, 1)
+                      : '');
+                  setTanggalJatuhTempoPertama(defaultFirst);
+                } else {
+                  setTanggalJatuhTempoPertama('');
+                  setUbahPerTenor(false);
+                  setTanggalManual([]);
+                }
+              }}
+              onToggleUbahPerTenor={(checked) => {
+                setUbahPerTenor(checked);
+                setFormError('');
+                if (checked) {
+                  setTanggalManual(simulasi.jadwal.map((r) => r.tanggalJatuhTempo));
+                } else {
+                  setTanggalManual([]);
+                }
+              }}
+              onChangeTanggalManualItem={(index, tgl) => {
+                if (formError) setFormError('');
+                setTanggalManual((prev) => {
+                  const next = resizeTanggalManualList(
+                    prev,
+                    jumlahTenor,
+                    tanggalPinjam,
+                    skemaTenor,
+                    Math.max(1, intervalHari || 10)
+                  );
+                  next[index] = tgl;
+                  return next;
+                });
+              }}
+              onResetManualDates={() => {
+                if (formError) setFormError('');
+                const anchor =
+                  skemaTenor !== 'custom' && pakaiCustomJatuhTempo && isValidISODate(tanggalJatuhTempoPertama)
+                    ? tanggalJatuhTempoPertama
+                    : undefined;
+                setTanggalManual(buildDefaultScheduleDates(skemaTenor, jumlahTenor, anchor));
+              }}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
@@ -1067,6 +1450,14 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 Batal
               </button>
               <button
+                type="button"
+                onClick={handlePreviewContract}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
+              >
+                <FileText className="w-4 h-4" />
+                Pratinjau Kontrak
+              </button>
+              <button
                 type="submit"
                 className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
               >
@@ -1107,7 +1498,11 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
               <div className="px-4 sm:px-5 py-3.5 border-b border-indigo-100 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Pratinjau Tabel Amortisasi ({simulasi.jadwal.length} Angsuran)
+                  Pratinjau Tabel Amortisasi ({simulasi.jadwal.length} Angsuran
+                  {totalDurasiSimulasiHari !== null && totalDurasiSimulasiHari >= 0
+                    ? ` · ${totalDurasiSimulasiHari} hari`
+                    : ''}
+                  )
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-semibold shrink-0">
                   Simulasi Real-Time
@@ -1126,6 +1521,18 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                         <span className="text-xs font-medium text-slate-700 truncate">
                           {formatTanggalID(row.tanggalJatuhTempo)}
                         </span>
+                        {isValidISODate(tanggalPinjam) && isValidISODate(row.tanggalJatuhTempo) && (() => {
+                          const d = diffDaysISO(tanggalPinjam, row.tanggalJatuhTempo);
+                          return (
+                            <span
+                              className={`text-[10px] font-mono-tabular shrink-0 ${
+                                d < 0 ? 'text-rose-600 font-semibold' : 'text-slate-400'
+                              }`}
+                            >
+                              ({d >= 0 ? `H+${d}` : `H${d}`})
+                            </span>
+                          );
+                        })()}
                       </div>
                       <span className="text-sm font-mono-tabular font-bold text-indigo-700 shrink-0">
                         {formatRupiah(row.total)}
@@ -1160,33 +1567,45 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                      <th className="py-2.5 px-4">Ke</th>
-                      <th className="py-2.5 px-4">Jatuh Tempo</th>
-                      <th className="py-2.5 px-4 text-right">Pokok</th>
-                      <th className="py-2.5 px-4 text-right">Bunga</th>
-                      <th className="py-2.5 px-4 text-right">Total Cicilan</th>
-                      <th className="py-2.5 px-4 text-right">Sisa Pokok</th>
+                      <th className="py-2.5 px-3">Ke</th>
+                      <th className="py-2.5 px-3">Jatuh Tempo</th>
+                      <th className="py-2.5 px-3 text-right">Pokok</th>
+                      <th className="py-2.5 px-3 text-right">Bunga</th>
+                      <th className="py-2.5 px-3 text-right">Total Cicilan</th>
+                      <th className="py-2.5 px-3 text-right">Sisa Pokok</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                     {simulasi.jadwal.map((row) => (
                       <tr key={row.cicilanKe} className="hover:bg-slate-50/70">
-                        <td className="py-2.5 px-4 font-mono-tabular font-semibold text-slate-900">
+                        <td className="py-2.5 px-3 font-mono-tabular font-semibold text-slate-900">
                           {row.cicilanKe}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-700 whitespace-nowrap">
-                          {formatTanggalID(row.tanggalJatuhTempo)}
+                        <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                          <div className="leading-tight">{formatTanggalID(row.tanggalJatuhTempo)}</div>
+                          {isValidISODate(tanggalPinjam) && isValidISODate(row.tanggalJatuhTempo) && (() => {
+                            const d = diffDaysISO(tanggalPinjam, row.tanggalJatuhTempo);
+                            return (
+                              <div
+                                className={`text-[11px] font-mono-tabular leading-tight mt-0.5 ${
+                                  d < 0 ? 'text-rose-600 font-semibold' : 'text-slate-400'
+                                }`}
+                              >
+                                {d >= 0 ? `H+${d}` : `H${d}`}
+                              </div>
+                            );
+                          })()}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatRupiah(row.pokok)}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatRupiah(row.bunga)}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-indigo-700 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono-tabular font-semibold text-indigo-700 whitespace-nowrap">
                           {formatRupiah(row.total)}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-tabular text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono-tabular text-slate-500 whitespace-nowrap">
                           {formatRupiah(row.sisaPokok)}
                         </td>
                       </tr>
@@ -1308,7 +1727,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                     <div className="min-w-0">
                       <span className="text-slate-500 block">Skema & Bunga</span>
                       <span className="text-slate-700 font-medium break-words">
-                        {p.jumlahTenor}x {p.skemaTenor} ·{' '}
+                        {formatSkemaTenorLabel(p, dueDateByLoanMap.get(p.id))} ·{' '}
                         {p.metodeBunga === 'nominal_rp'
                           ? formatRupiah(p.nilaiBunga)
                           : `${p.nilaiBunga}%`}
@@ -1388,7 +1807,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                         {formatRupiah(p.pokok)}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-slate-600">
-                        {p.jumlahTenor}x {p.skemaTenor} ·{' '}
+                        {formatSkemaTenorLabel(p, dueDateByLoanMap.get(p.id))} ·{' '}
                         {p.metodeBunga === 'nominal_rp'
                           ? formatRupiah(p.nilaiBunga)
                           : `${p.nilaiBunga}%`}

@@ -20,7 +20,13 @@ import type {
   SkorKredit,
 } from '../../types';
 import { hitungSkorKreditDebitur } from '../../utils/finance';
-import { buildWaLink, formatRupiah, formatTanggalID, getTodayISO } from '../../utils/format';
+import {
+  buildWaLink,
+  formatRupiah,
+  formatSkemaTenorLabel,
+  formatTanggalID,
+  getTodayISO,
+} from '../../utils/format';
 import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface DebiturViewProps {
@@ -66,6 +72,17 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
   const [confirmDelete, setConfirmDelete] = useState<Debitur | null>(null);
 
   const today = getTodayISO();
+
+  const dueDateByLoanMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of allCicilan) {
+      const current = map.get(item.pinjaman.id);
+      if (!current || item.cicilan.tanggalJatuhTempo > current) {
+        map.set(item.pinjaman.id, item.cicilan.tanggalJatuhTempo);
+      }
+    }
+    return map;
+  }, [allCicilan]);
 
   const enrichedDebitur = useMemo(() => {
     return debiturList.map((d) => {
@@ -298,7 +315,8 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                           {loan.id}
                         </div>
                         <div className="text-xs text-slate-500 mt-0.5">
-                          {formatTanggalID(loan.tanggalPinjam)} · {loan.jumlahTenor}x ({loan.skemaTenor})
+                          {formatTanggalID(loan.tanggalPinjam)} ·{' '}
+                          {formatSkemaTenorLabel(loan, dueDateByLoanMap.get(loan.id))}
                         </div>
                       </div>
                       <span
@@ -362,7 +380,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                           {formatRupiah(loan.pokok)}
                         </td>
                         <td className="py-3 px-4 text-slate-600">
-                          {loan.jumlahTenor}x ({loan.skemaTenor})
+                          {formatSkemaTenorLabel(loan, dueDateByLoanMap.get(loan.id))}
                         </td>
                         <td className="py-3 px-4">
                           <span

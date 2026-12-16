@@ -28,6 +28,7 @@ import type {
 } from '../../types';
 import { buatPesanWaTagihan } from '../../utils/finance';
 import { buildWaLink, formatRupiah, formatTanggalID } from '../../utils/format';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -192,9 +193,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 z-30">
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-              KP
-            </div>
+            <BrandLogo size="sm" alt={`Logo ${pengaturan.namaUsaha}`} />
             <span className="text-base font-bold tracking-tight text-white truncate">
               {pengaturan.namaUsaha}
             </span>
@@ -258,9 +257,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="relative w-72 max-w-[80vw] bg-slate-900 text-slate-200 h-full border-r border-slate-800 flex flex-col z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                  KP
-                </div>
+                <BrandLogo size="xs" alt={`Logo ${pengaturan.namaUsaha}`} />
                 <span className="font-bold text-white truncate">{pengaturan.namaUsaha}</span>
               </div>
               <button
@@ -335,6 +332,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             >
               <Menu className="w-5 h-5" />
             </button>
+            <BrandLogo
+              size="xs"
+              alt={`Logo ${pengaturan.namaUsaha}`}
+              className="lg:hidden ring-slate-200"
+            />
 
             {/* Global Search */}
             <div ref={searchContainerRef} className="sm:relative flex-1 min-w-0">

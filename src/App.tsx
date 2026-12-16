@@ -5,6 +5,7 @@ import {
   type PaymentActionMode,
   type ReceiptPayload,
 } from './components/modals/PaymentModal';
+import { ContractModal } from './components/modals/ContractModal';
 import { ReceiptModal } from './components/modals/ReceiptModal';
 import { PinLockScreen } from './components/ui/PinLockScreen';
 import { DashboardView } from './components/views/DashboardView';
@@ -32,9 +33,11 @@ import type {
   SyncStatus,
 } from './types';
 import {
+  buildContractPayloadFromLoan,
   generateJadwalCicilan,
   hitungDashboardMetrics,
   kalkulasiSemuaCicilan,
+  type ContractPayload,
 } from './utils/finance';
 import { generateId, getTodayISO } from './utils/format';
 import {
@@ -64,6 +67,10 @@ export default function App() {
   const [paymentModalItem, setPaymentModalItem] = useState<CicilanTerkalkulasi | null>(null);
   const [paymentModalMode, setPaymentModalMode] = useState<PaymentActionMode>('penuh');
   const [receiptPayload, setReceiptPayload] = useState<ReceiptPayload | null>(null);
+  const [contractModalState, setContractModalState] = useState<{
+    contract: ContractPayload;
+    onConfirmDraft?: () => void;
+  } | null>(null);
 
   const [toast, setToast] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(
     null
@@ -518,6 +525,9 @@ export default function App() {
     pokok: number;
     skemaTenor: SkemaTenor;
     jumlahTenor: number;
+    intervalHari?: number;
+    tanggalJatuhTempoPertama?: string;
+    tanggalJatuhTempoCustom?: string[];
     metodeBunga: MetodeBunga;
     nilaiBunga: number;
     biayaAdmin: number;
@@ -535,6 +545,9 @@ export default function App() {
       tanggalPinjam: payload.tanggalPinjam,
       skemaTenor: payload.skemaTenor,
       jumlahTenor: payload.jumlahTenor,
+      intervalHari: payload.intervalHari,
+      tanggalJatuhTempoPertama: payload.tanggalJatuhTempoPertama,
+      tanggalJatuhTempoCustom: payload.tanggalJatuhTempoCustom,
       metodeBunga: payload.metodeBunga,
       nilaiBunga: payload.nilaiBunga,
       biayaAdmin: payload.biayaAdmin,
@@ -548,6 +561,9 @@ export default function App() {
       pokok: payload.pokok,
       skemaTenor: payload.skemaTenor,
       jumlahTenor: payload.jumlahTenor,
+      ...(payload.intervalHari && payload.intervalHari > 0
+        ? { intervalHari: payload.intervalHari }
+        : {}),
       metodeBunga: payload.metodeBunga,
       nilaiBunga: payload.nilaiBunga,
       biayaAdmin: payload.biayaAdmin,
@@ -596,7 +612,24 @@ export default function App() {
     setShowCreateLoanForm(false);
     setPreselectedDebiturId(null);
     setSelectedPinjamanId(newId);
-    showToast('success', `Pinjaman ${newId} berhasil dicairkan dan jadwal cicilan dibuat.`);
+    setContractModalState({
+      contract: buildContractPayloadFromLoan(newPinjaman, deb, newCicilan),
+    });
+    showToast('success', `Pinjaman ${newId} berhasil dicairkan dan kontrak diterbitkan.`);
+  };
+
+  const handleOpenLoanContract = (pinjamanId: string) => {
+    const pinjaman = state.pinjaman.find((p) => p.id === pinjamanId);
+    if (!pinjaman) return;
+    const deb = state.debitur.find((d) => d.id === pinjaman.debiturId);
+    const loanCicilan = state.cicilan.filter((c) => c.pinjamanId === pinjamanId);
+    setContractModalState({
+      contract: buildContractPayloadFromLoan(pinjaman, deb, loanCicilan),
+    });
+  };
+
+  const handlePreviewDraftContract = (contract: ContractPayload, onConfirmDraft: () => void) => {
+    setContractModalState({ contract, onConfirmDraft });
   };
 
   const handleDeletePinjaman = (pinjamanId: string) => {
@@ -805,6 +838,8 @@ export default function App() {
           onOpenPaymentModal={handleOpenPaymentModal}
           onOpenReceipt={handleOpenReceiptForCicilan}
           onOpenLoanReceipt={handleOpenLoanSettlementReceipt}
+          onOpenLoanContract={handleOpenLoanContract}
+          onPreviewDraftContract={handlePreviewDraftContract}
           onUpdateCicilanBukti={handleUpdateCicilanBukti}
           onTagihWa={handleTagihWa}
         />
@@ -848,6 +883,13 @@ export default function App() {
         pengaturan={state.pengaturan}
         onClose={() => setReceiptPayload(null)}
         onUpdateProof={handleUpdateCicilanBukti}
+      />
+
+      <ContractModal
+        contract={contractModalState?.contract ?? null}
+        pengaturan={state.pengaturan}
+        onClose={() => setContractModalState(null)}
+        onConfirmDraft={contractModalState?.onConfirmDraft}
       />
     </AppShell>
   );

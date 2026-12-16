@@ -25,6 +25,7 @@ import {
   formatTanggalID,
 } from '../../utils/format';
 import type { ReceiptPayload } from './PaymentModal';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface ReceiptModalProps {
   receipt: ReceiptPayload | null;
@@ -61,6 +62,13 @@ const ReceiptSheet: React.FC<ReceiptSheetProps> = ({
       }
     >
       <div className="text-center pb-4 border-b border-dashed border-slate-300">
+        <div className="flex justify-center mb-2.5">
+          <BrandLogo
+            size={forPrint ? 'md' : 'sm'}
+            alt={`Logo ${pengaturan.namaUsaha}`}
+            className="ring-slate-200"
+          />
+        </div>
         <p className={forPrint ? 'text-lg font-bold text-slate-900' : 'text-base font-bold text-slate-900'}>
           {pengaturan.namaUsaha}
         </p>

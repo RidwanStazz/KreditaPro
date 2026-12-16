@@ -13,7 +13,7 @@ export interface Debitur {
   createdAt: string;
 }
 
-export type SkemaTenor = 'harian' | 'mingguan' | 'bulanan' | 'sekali_bayar';
+export type SkemaTenor = 'harian' | 'mingguan' | 'bulanan' | 'sekali_bayar' | 'custom';
 export type MetodeBunga = 'flat_persen' | 'menurun_persen' | 'nominal_rp';
 export type DendaTipe = 'nominal' | 'persen';
 export type BiayaAdminTipe = 'potong_cair' | 'tambah_tagihan';
@@ -33,6 +33,7 @@ export interface Pinjaman {
   pokok: number;
   skemaTenor: SkemaTenor;
   jumlahTenor: number;
+  intervalHari?: number;
   metodeBunga: MetodeBunga;
   nilaiBunga: number;
   biayaAdmin: number;

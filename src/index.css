@@ -22,7 +22,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.receipt-print-portal {
+.receipt-print-portal,
+.contract-print-portal {
   display: none;
 }
 
@@ -45,7 +46,8 @@
     print-color-adjust: exact !important;
   }
 
-  body.printing-receipt #root {
+  body.printing-receipt #root,
+  body.printing-contract #root {
     display: none !important;
   }
 
@@ -58,6 +60,25 @@
     color: #0f172a !important;
   }
 
+  body.printing-contract > .contract-print-portal {
+    display: block !important;
+    width: 100% !important;
+    padding: 10mm 14mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .contract-print-table thead {
+    display: table-header-group;
+  }
+
+  .contract-print-table tfoot {
+    display: table-row-group;
+  }
+
+  .contract-print-table tr,
+  .contract-avoid-break,
   .receipt-print-card {
     break-inside: avoid;
     page-break-inside: avoid;

@@ -1,16 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buatPesanWaKontrak,
   buatPesanWaTagihan,
+  buildContractPayloadFromLoan,
   generateJadwalCicilan,
   hitungDendaBerjalan,
   hitungSkorKreditDebitur,
   kalkulasiSemuaCicilan,
+  resizeTanggalManualList,
+  validateJadwalJatuhTempo,
 } from './finance';
 import {
+  buildContractPdfTitle,
   buildReceiptPdfTitle,
+  formatDendaLabel,
   formatInputRibuan,
+  formatMetodeBungaLabel,
   formatRupiah,
+  formatSkemaTenorLabel,
   formatTanggalID,
   normalizeWaPhone,
   parseInputRibuan,
@@ -185,4 +193,270 @@ test('buildReceiptPdfTitle formats debtor name and installment number cleanly', 
     buildReceiptPdfTitle({ namaDebitur: '   ', cicilanKe: 1 }),
     'Debitur - Cicilan ke-1'
   );
+});
+
+test('generateJadwalCicilan supports short-term sekali_bayar with custom due date or default 1 month', () => {
+  const custom10 = generateJadwalCicilan({
+    pokok: 2000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'sekali_bayar',
+    jumlahTenor: 5, // ignored for sekali_bayar
+    tanggalJatuhTempoPertama: '2026-12-25',
+    metodeBunga: 'nominal_rp',
+    nilaiBunga: 150000,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.equal(custom10.jadwal.length, 1);
+  assert.equal(custom10.jadwal[0].tanggalJatuhTempo, '2026-12-25');
+  assert.equal(custom10.totalTagihan, 2150000);
+
+  const fallback = generateJadwalCicilan({
+    pokok: 2000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'sekali_bayar',
+    jumlahTenor: 1,
+    metodeBunga: 'nominal_rp',
+    nilaiBunga: 200000,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.equal(fallback.jadwal[0].tanggalJatuhTempo, '2027-01-15');
+});
+
+test('generateJadwalCicilan supports custom interval, custom anchor, and manual per-tenor dates', () => {
+  const per10 = generateJadwalCicilan({
+    pokok: 3000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'custom',
+    jumlahTenor: 3,
+    intervalHari: 10,
+    metodeBunga: 'nominal_rp',
+    nilaiBunga: 100000,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.deepEqual(
+    per10.jadwal.map((r) => r.tanggalJatuhTempo),
+    ['2026-12-25', '2027-01-04', '2027-01-14']
+  );
+
+  const per10WithAnchor = generateJadwalCicilan({
+    pokok: 3000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'custom',
+    jumlahTenor: 3,
+    intervalHari: 7,
+    tanggalJatuhTempoPertama: '2026-12-18',
+    metodeBunga: 'nominal_rp',
+    nilaiBunga: 100000,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.deepEqual(
+    per10WithAnchor.jadwal.map((r) => r.tanggalJatuhTempo),
+    ['2026-12-18', '2026-12-25', '2027-01-01']
+  );
+
+  const manual = generateJadwalCicilan({
+    pokok: 3000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'custom',
+    jumlahTenor: 3,
+    tanggalJatuhTempoCustom: ['2026-12-20', '2026-12-28', '2027-01-05'],
+    metodeBunga: 'nominal_rp',
+    nilaiBunga: 50000,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.deepEqual(
+    manual.jadwal.map((r) => r.tanggalJatuhTempo),
+    ['2026-12-20', '2026-12-28', '2027-01-05']
+  );
+
+  const bulananAnchor = generateJadwalCicilan({
+    pokok: 3000000,
+    tanggalPinjam: '2026-12-15',
+    skemaTenor: 'bulanan',
+    jumlahTenor: 3,
+    tanggalJatuhTempoPertama: '2027-01-31',
+    metodeBunga: 'flat_persen',
+    nilaiBunga: 2,
+    biayaAdmin: 0,
+    biayaAdminTipe: 'potong_cair',
+  });
+  assert.deepEqual(
+    bulananAnchor.jadwal.map((r) => r.tanggalJatuhTempo),
+    ['2027-01-31', '2027-02-28', '2027-03-31']
+  );
+});
+
+test('validateJadwalJatuhTempo and resizeTanggalManualList enforce valid chronological dates', () => {
+  assert.equal(validateJadwalJatuhTempo('2026-12-15', ['2026-12-15', '2026-12-20']), null);
+  assert.ok(validateJadwalJatuhTempo('2026-12-15', ['2026-12-14'])?.includes('sebelum tanggal pinjam'));
+  assert.ok(
+    validateJadwalJatuhTempo('2026-12-15', ['2026-12-25', '2026-12-20'])?.includes('lebih awal')
+  );
+  assert.ok(validateJadwalJatuhTempo('2026-12-15', ['2026-12-20', ''])?.includes('wajib diisi'));
+
+  assert.deepEqual(
+    resizeTanggalManualList(['2026-12-20', '2026-12-28'], 4, '2026-12-15', 'custom', 5),
+    ['2026-12-20', '2026-12-28', '2027-01-02', '2027-01-07']
+  );
+  assert.deepEqual(
+    resizeTanggalManualList(['2026-12-20', '2026-12-28', '2027-01-02'], 2, '2026-12-15', 'custom', 5),
+    ['2026-12-20', '2026-12-28']
+  );
+});
+
+test('formatSkemaTenorLabel formats standard, short-term, and custom loan schemes cleanly', () => {
+  assert.equal(
+    formatSkemaTenorLabel(
+      { skemaTenor: 'sekali_bayar', jumlahTenor: 1, tanggalPinjam: '2026-12-15' },
+      '2026-12-25'
+    ),
+    'Sekali Bayar (10 hari)'
+  );
+  assert.equal(
+    formatSkemaTenorLabel(
+      { skemaTenor: 'sekali_bayar', jumlahTenor: 1, tanggalPinjam: '2026-12-15' },
+      '2026-12-15'
+    ),
+    'Sekali Bayar (Hari sama)'
+  );
+  assert.equal(
+    formatSkemaTenorLabel({
+      skemaTenor: 'custom',
+      jumlahTenor: 3,
+      tanggalPinjam: '2026-12-15',
+      intervalHari: 10,
+    }),
+    '3x per 10 hari'
+  );
+  assert.equal(
+    formatSkemaTenorLabel({ skemaTenor: 'custom', jumlahTenor: 3, tanggalPinjam: '2026-12-15' }),
+    '3x Custom'
+  );
+  assert.equal(
+    formatSkemaTenorLabel({ skemaTenor: 'bulanan', jumlahTenor: 4, tanggalPinjam: '2026-12-15' }),
+    '4x Bulanan'
+  );
+});
+
+test('buildContractPdfTitle, formatMetodeBungaLabel, and formatDendaLabel format cleanly', () => {
+  assert.equal(
+    buildContractPdfTitle({ namaDebitur: 'Budi Santoso', idPinjaman: 'PJM-2026-006' }),
+    'Kontrak - Budi Santoso - PJM-2026-006'
+  );
+  assert.equal(
+    buildContractPdfTitle({ namaDebitur: 'Budi Santoso', idPinjaman: 'DRAF', isDraft: true }),
+    'Draf Kontrak - Budi Santoso'
+  );
+  assert.equal(
+    buildContractPdfTitle({ namaDebitur: 'Rina / Sari:*?', idPinjaman: 'PJM/01' }),
+    'Kontrak - Rina Sari - PJM-01'
+  );
+  assert.equal(
+    buildContractPdfTitle({ namaDebitur: '   ', idPinjaman: '   ' }),
+    'Kontrak - Debitur - Pinjaman'
+  );
+
+  assert.equal(formatMetodeBungaLabel('flat_persen', 3), '3% flat / tenor');
+  assert.equal(formatMetodeBungaLabel('flat_persen', 5, true), '5% flat');
+  assert.equal(formatMetodeBungaLabel('menurun_persen', 2.5), '2.5% menurun / tenor');
+  assert.equal(formatMetodeBungaLabel('nominal_rp', 150000, true), 'Rp 150.000 tetap');
+  assert.equal(formatDendaLabel('nominal', 25000, 1), 'Rp 25.000 / hari (masa tenggang 1 hari)');
+  assert.equal(formatDendaLabel('persen', 0.5, 0), '0.5% / hari (masa tenggang 0 hari)');
+});
+
+test('buildContractPayloadFromLoan computes potong_cair, tambah_tagihan, and running sisaPokok', () => {
+  const seed = createSeedData('2026-12-15');
+  const debitur = seed.debitur[0];
+  const loanPotong = seed.pinjaman[0];
+  const cicilanPotong = seed.cicilan.filter((c) => c.pinjamanId === loanPotong.id);
+
+  const payloadPotong = buildContractPayloadFromLoan(loanPotong, debitur, cicilanPotong);
+  assert.equal(payloadPotong.isDraft, false);
+  assert.equal(payloadPotong.danaCairBersih, Math.max(0, loanPotong.pokok - loanPotong.biayaAdmin));
+  assert.equal(payloadPotong.jadwal.length, cicilanPotong.length);
+  assert.equal(payloadPotong.jadwal[payloadPotong.jadwal.length - 1].sisaPokok, 0);
+  assert.equal(payloadPotong.totalTagihan, payloadPotong.totalPokokDitagih + payloadPotong.totalBunga);
+
+  const loanTambah = {
+    ...loanPotong,
+    id: 'PJM-TAMBAH',
+    pokok: 2000000,
+    biayaAdmin: 200000,
+    biayaAdminTipe: 'tambah_tagihan' as const,
+  };
+  const cicilanTambah = [
+    { ...cicilanPotong[0], pinjamanId: 'PJM-TAMBAH', cicilanKe: 2, pokok: 1100000, bunga: 100000 },
+    { ...cicilanPotong[0], pinjamanId: 'PJM-TAMBAH', cicilanKe: 1, pokok: 1100000, bunga: 100000 },
+  ];
+  const payloadTambah = buildContractPayloadFromLoan(loanTambah, debitur, cicilanTambah);
+  assert.equal(payloadTambah.danaCairBersih, 2000000);
+  assert.equal(payloadTambah.totalPokokDitagih, 2200000);
+  assert.equal(payloadTambah.jadwal[0].cicilanKe, 1);
+  assert.equal(payloadTambah.jadwal[0].sisaPokok, 1100000);
+  assert.equal(payloadTambah.jadwal[1].sisaPokok, 0);
+});
+
+test('buatPesanWaKontrak handles draft badge, collateral, and long schedule truncation', () => {
+  const seed = createSeedData('2026-12-15');
+  const jadwal30 = Array.from({ length: 30 }, (_, idx) => ({
+    cicilanKe: idx + 1,
+    tanggalJatuhTempo: `2027-01-${String((idx % 28) + 1).padStart(2, '0')}`,
+    pokok: 100000,
+    bunga: 10000,
+    total: 110000,
+    sisaPokok: (29 - idx) * 100000,
+  }));
+
+  const draftContract = {
+    idPinjaman: 'DRAF',
+    isDraft: true,
+    tanggalPinjam: '2026-12-15',
+    debitur: {
+      nama: 'Budi Santoso',
+      noWa: '081234567890',
+      nik: '3174000000000001',
+      alamat: 'Jl. Merdeka 1',
+      pekerjaan: 'Wiraswasta',
+      kontakDarurat: '081200000000',
+    },
+    pokok: 3000000,
+    biayaAdmin: 50000,
+    biayaAdminTipe: 'potong_cair' as const,
+    danaCairBersih: 2950000,
+    totalPokokDitagih: 3000000,
+    totalBunga: 300000,
+    totalTagihan: 3300000,
+    skemaTenor: 'harian' as const,
+    jumlahTenor: 30,
+    metodeBunga: 'nominal_rp' as const,
+    nilaiBunga: 10000,
+    dendaTipe: 'nominal' as const,
+    dendaNilai: 5000,
+    gracePeriod: 0,
+    agunan: {
+      jenis: 'BPKB Motor',
+      deskripsi: 'Vario 160',
+      nilai: 18000000,
+      status: 'ditahan' as const,
+    },
+    jadwal: jadwal30,
+  };
+
+  const truncated = buatPesanWaKontrak(draftContract, seed.pengaturan, 12);
+  assert.ok(truncated.includes('_(DRAF)_'));
+  assert.ok(truncated.includes('Draf Pratinjau'));
+  assert.ok(truncated.includes('BPKB Motor'));
+  assert.ok(truncated.includes('... (18 angsuran lainnya, lihat PDF kontrak lengkap)'));
+  assert.ok(truncated.includes('30. '));
+
+  const full = buatPesanWaKontrak({ ...draftContract, isDraft: false, idPinjaman: 'PJM-99' }, seed.pengaturan, Infinity);
+  assert.ok(full.includes('KTR/PJM-99'));
+  assert.ok(!full.includes('angsuran lainnya'));
+  assert.ok(full.includes('15. '));
+  assert.ok(full.includes('30. '));
 });

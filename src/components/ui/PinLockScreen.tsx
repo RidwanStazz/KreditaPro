@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, ShieldCheck } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface PinLockScreenProps {
   namaUsaha: string;
@@ -30,8 +31,11 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-            <Lock className="w-6 h-6" />
+          <div className="relative mb-4">
+            <BrandLogo size="lg" alt={`Logo ${namaUsaha}`} className="ring-indigo-100 shadow-md" />
+            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-slate-200 text-indigo-600 flex items-center justify-center shadow-sm">
+              <Lock className="w-3 h-3" />
+            </span>
           </div>
           <h1 className="text-lg font-bold text-slate-900">{namaUsaha}</h1>
           <p className="text-sm text-slate-500 mt-1">

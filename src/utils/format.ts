@@ -173,3 +173,90 @@ export function buildReceiptPdfTitle(params: {
   }
   return `${safeName} - Cicilan ke-${params.cicilanKe}`;
 }
+
+export function isValidISODate(value: string | null | undefined): boolean {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+export function formatSkemaTenorLabel(
+  pinjaman: {
+    skemaTenor: 'harian' | 'mingguan' | 'bulanan' | 'sekali_bayar' | 'custom';
+    jumlahTenor: number;
+    tanggalPinjam: string;
+    intervalHari?: number;
+  },
+  tanggalJatuhTempo?: string | null
+): string {
+  if (pinjaman.skemaTenor === 'sekali_bayar') {
+    if (tanggalJatuhTempo && isValidISODate(tanggalJatuhTempo) && isValidISODate(pinjaman.tanggalPinjam)) {
+      const hari = diffDaysISO(pinjaman.tanggalPinjam, tanggalJatuhTempo);
+      if (hari === 0) return 'Sekali Bayar (Hari sama)';
+      if (hari > 0) return `Sekali Bayar (${hari} hari)`;
+    }
+    if (pinjaman.intervalHari && pinjaman.intervalHari > 0) {
+      return `Sekali Bayar (${pinjaman.intervalHari} hari)`;
+    }
+    return 'Sekali Bayar';
+  }
+  if (pinjaman.skemaTenor === 'custom') {
+    if (pinjaman.intervalHari && pinjaman.intervalHari > 0) {
+      return `${pinjaman.jumlahTenor}x per ${pinjaman.intervalHari} hari`;
+    }
+    return `${pinjaman.jumlahTenor}x Custom`;
+  }
+  const labelMap: Record<'bulanan' | 'mingguan' | 'harian', string> = {
+    bulanan: 'Bulanan',
+    mingguan: 'Mingguan',
+    harian: 'Harian',
+  };
+  return `${pinjaman.jumlahTenor}x ${labelMap[pinjaman.skemaTenor]}`;
+}
+
+export function buildContractPdfTitle(params: {
+  namaDebitur: string;
+  idPinjaman: string;
+  isDraft?: boolean;
+}): string {
+  const safeName =
+    params.namaDebitur
+      .replace(/[/\\:*?"<>|\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Debitur';
+  if (params.isDraft) {
+    return `Draf Kontrak - ${safeName}`;
+  }
+  const safeId =
+    params.idPinjaman
+      .replace(/[/\\:*?"<>|\r\n]+/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Pinjaman';
+  return `Kontrak - ${safeName} - ${safeId}`;
+}
+
+export function formatMetodeBungaLabel(
+  metodeBunga: 'flat_persen' | 'menurun_persen' | 'nominal_rp',
+  nilaiBunga: number,
+  isSekaliBayar = false
+): string {
+  const suffix = isSekaliBayar ? '' : ' / tenor';
+  if (metodeBunga === 'nominal_rp') {
+    return `${formatRupiah(nilaiBunga)} tetap${suffix}`;
+  }
+  if (metodeBunga === 'menurun_persen') {
+    return `${nilaiBunga}% menurun${suffix}`;
+  }
+  return `${nilaiBunga}% flat${suffix}`;
+}
+
+export function formatDendaLabel(
+  dendaTipe: 'nominal' | 'persen',
+  dendaNilai: number,
+  gracePeriod: number
+): string {
+  const nominalText = dendaTipe === 'nominal' ? formatRupiah(dendaNilai) : `${dendaNilai}%`;
+  const grace = Math.max(0, Math.round(gracePeriod || 0));
+  return `${nominalText} / hari (masa tenggang ${grace} hari)`;
+}

@@ -1,4 +1,5 @@
 import type {
+  Agunan,
   AppState,
   BiayaAdminTipe,
   Cicilan,
@@ -18,9 +19,13 @@ import {
   addMonthsISO,
   diffDaysISO,
   formatBulanPendekID,
+  formatDendaLabel,
+  formatMetodeBungaLabel,
   formatRupiah,
+  formatSkemaTenorLabel,
   formatTanggalID,
   getTodayISO,
+  isValidISODate,
 } from './format';
 
 export interface SimulasiItem {
@@ -41,6 +46,9 @@ export interface SimulasiPinjamanInput {
   nilaiBunga: number;
   biayaAdmin: number;
   biayaAdminTipe: BiayaAdminTipe;
+  intervalHari?: number;
+  tanggalJatuhTempoPertama?: string;
+  tanggalJatuhTempoCustom?: string[];
 }
 
 export interface SimulasiPinjamanResult {
@@ -51,12 +59,73 @@ export interface SimulasiPinjamanResult {
   danaCairBersih: number;
 }
 
+export function stepDateBySkema(
+  baseDate: string,
+  skemaTenor: SkemaTenor,
+  steps: number,
+  intervalHari = 7
+): string {
+  if (steps === 0) return baseDate;
+  if (skemaTenor === 'harian') return addDaysISO(baseDate, steps);
+  if (skemaTenor === 'mingguan') return addDaysISO(baseDate, steps * 7);
+  if (skemaTenor === 'custom') {
+    const safeInterval = Math.max(1, Math.round(intervalHari || 7));
+    return addDaysISO(baseDate, steps * safeInterval);
+  }
+  return addMonthsISO(baseDate, steps);
+}
+
+export function resizeTanggalManualList(
+  current: string[],
+  targetLength: number,
+  tanggalPinjam: string,
+  skemaTenor: SkemaTenor,
+  intervalHari = 10
+): string[] {
+  const safeLen = Math.max(1, Math.round(targetLength));
+  const next = current.slice(0, safeLen);
+  while (next.length < safeLen) {
+    const prevDate = next[next.length - 1];
+    const anchor = isValidISODate(prevDate) ? prevDate : tanggalPinjam;
+    next.push(stepDateBySkema(anchor, skemaTenor, 1, intervalHari));
+  }
+  return next;
+}
+
+export function validateJadwalJatuhTempo(
+  tanggalPinjam: string,
+  tanggalList: string[]
+): string | null {
+  if (!isValidISODate(tanggalPinjam)) {
+    return 'Tanggal pinjam tidak valid.';
+  }
+  if (tanggalList.length === 0) {
+    return 'Jadwal jatuh tempo belum tersedia.';
+  }
+  for (let i = 0; i < tanggalList.length; i++) {
+    const tgl = tanggalList[i];
+    if (!isValidISODate(tgl)) {
+      return `Tanggal jatuh tempo cicilan ke-${i + 1} wajib diisi dengan benar.`;
+    }
+    if (diffDaysISO(tanggalPinjam, tgl) < 0) {
+      return `Tanggal jatuh tempo cicilan ke-${i + 1} tidak boleh sebelum tanggal pinjam.`;
+    }
+    if (i > 0 && diffDaysISO(tanggalList[i - 1], tgl) < 0) {
+      return `Tanggal jatuh tempo cicilan ke-${i + 1} tidak boleh lebih awal dari cicilan ke-${i}.`;
+    }
+  }
+  return null;
+}
+
 export function generateJadwalCicilan(input: SimulasiPinjamanInput): SimulasiPinjamanResult {
   const pokok = Math.max(0, Math.round(input.pokok));
   const tenor = input.skemaTenor === 'sekali_bayar' ? 1 : Math.max(1, Math.round(input.jumlahTenor));
   const admin = Math.max(0, Math.round(input.biayaAdmin));
   const pokokDitagih = input.biayaAdminTipe === 'tambah_tagihan' ? pokok + admin : pokok;
   const danaCairBersih = input.biayaAdminTipe === 'potong_cair' ? Math.max(0, pokok - admin) : pokok;
+  const safeInterval = Math.max(1, Math.round(input.intervalHari || 7));
+  const hasAnchor = isValidISODate(input.tanggalJatuhTempoPertama);
+  const anchor = hasAnchor ? input.tanggalJatuhTempoPertama! : input.tanggalPinjam;
 
   const basePokokPerTenor = Math.floor(pokokDitagih / tenor);
   const sisaPembulatanPokok = pokokDitagih - basePokokPerTenor * tenor;
@@ -66,16 +135,25 @@ export function generateJadwalCicilan(input: SimulasiPinjamanInput): SimulasiPin
   let totalBunga = 0;
 
   for (let i = 1; i <= tenor; i++) {
+    const customOverride = input.tanggalJatuhTempoCustom?.[i - 1];
     let tanggalJatuhTempo = input.tanggalPinjam;
-    if (input.skemaTenor === 'harian') {
-      tanggalJatuhTempo = addDaysISO(input.tanggalPinjam, i);
-    } else if (input.skemaTenor === 'mingguan') {
-      tanggalJatuhTempo = addDaysISO(input.tanggalPinjam, i * 7);
-    } else if (input.skemaTenor === 'bulanan') {
-      tanggalJatuhTempo = addMonthsISO(input.tanggalPinjam, i);
+    if (isValidISODate(customOverride)) {
+      tanggalJatuhTempo = customOverride!;
+    } else if (input.skemaTenor === 'sekali_bayar') {
+      if (hasAnchor) {
+        tanggalJatuhTempo = anchor;
+      } else if (input.intervalHari && input.intervalHari > 0) {
+        tanggalJatuhTempo = addDaysISO(input.tanggalPinjam, Math.round(input.intervalHari));
+      } else {
+        tanggalJatuhTempo = addMonthsISO(input.tanggalPinjam, 1);
+      }
     } else {
-      // Sekali bayar defaults to 30 days after loan date (1 month)
-      tanggalJatuhTempo = addMonthsISO(input.tanggalPinjam, 1);
+      tanggalJatuhTempo = stepDateBySkema(
+        anchor,
+        input.skemaTenor,
+        hasAnchor ? i - 1 : i,
+        safeInterval
+      );
     }
 
     const pokokTenor = i === tenor ? basePokokPerTenor + sisaPembulatanPokok : basePokokPerTenor;
@@ -292,6 +370,193 @@ export function buatPesanWaKwitansi(
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+export interface ContractPayload {
+  idPinjaman: string;
+  isDraft?: boolean;
+  tanggalPinjam: string;
+  debitur: {
+    nama: string;
+    noWa: string;
+    nik: string;
+    alamat: string;
+    pekerjaan: string;
+    kontakDarurat: string;
+  };
+  pokok: number;
+  biayaAdmin: number;
+  biayaAdminTipe: BiayaAdminTipe;
+  danaCairBersih: number;
+  totalPokokDitagih: number;
+  totalBunga: number;
+  totalTagihan: number;
+  skemaTenor: SkemaTenor;
+  jumlahTenor: number;
+  intervalHari?: number;
+  metodeBunga: MetodeBunga;
+  nilaiBunga: number;
+  dendaTipe: DendaTipe;
+  dendaNilai: number;
+  gracePeriod: number;
+  agunan: Agunan | null;
+  jadwal: SimulasiItem[];
+}
+
+export function buildContractPayloadFromLoan(
+  pinjaman: Pinjaman,
+  debitur: Debitur | undefined,
+  cicilanList: Cicilan[]
+): ContractPayload {
+  const sorted = [...cicilanList].sort((a, b) => a.cicilanKe - b.cicilanKe);
+  const totalPokokDitagih = sorted.reduce((acc, c) => acc + c.pokok, 0);
+  const totalBunga = sorted.reduce((acc, c) => acc + c.bunga, 0);
+  const adminTipe: BiayaAdminTipe = pinjaman.biayaAdminTipe ?? 'potong_cair';
+  const danaCairBersih =
+    adminTipe === 'potong_cair'
+      ? Math.max(0, pinjaman.pokok - pinjaman.biayaAdmin)
+      : pinjaman.pokok;
+
+  let sisaPokok = totalPokokDitagih;
+  const jadwal: SimulasiItem[] = sorted.map((c) => {
+    sisaPokok = Math.max(0, sisaPokok - c.pokok);
+    return {
+      cicilanKe: c.cicilanKe,
+      tanggalJatuhTempo: c.tanggalJatuhTempo,
+      pokok: c.pokok,
+      bunga: c.bunga,
+      total: c.pokok + c.bunga,
+      sisaPokok,
+    };
+  });
+
+  return {
+    idPinjaman: pinjaman.id,
+    isDraft: false,
+    tanggalPinjam: pinjaman.tanggalPinjam,
+    debitur: {
+      nama: debitur?.nama ?? 'Debitur',
+      noWa: debitur?.noWa ?? '',
+      nik: debitur?.nik ?? '',
+      alamat: debitur?.alamat ?? '',
+      pekerjaan: debitur?.pekerjaan ?? '',
+      kontakDarurat: debitur?.kontakDarurat ?? '',
+    },
+    pokok: pinjaman.pokok,
+    biayaAdmin: pinjaman.biayaAdmin,
+    biayaAdminTipe: adminTipe,
+    danaCairBersih,
+    totalPokokDitagih,
+    totalBunga,
+    totalTagihan: totalPokokDitagih + totalBunga,
+    skemaTenor: pinjaman.skemaTenor,
+    jumlahTenor: pinjaman.jumlahTenor,
+    intervalHari: pinjaman.intervalHari,
+    metodeBunga: pinjaman.metodeBunga,
+    nilaiBunga: pinjaman.nilaiBunga,
+    dendaTipe: pinjaman.dendaTipe,
+    dendaNilai: pinjaman.dendaNilai,
+    gracePeriod: pinjaman.gracePeriod,
+    agunan: pinjaman.agunan,
+    jadwal,
+  };
+}
+
+export function buatPesanWaKontrak(
+  contract: ContractPayload,
+  pengaturan: Pengaturan,
+  maxScheduleRows = 20
+): string {
+  const lastDue = contract.jadwal[contract.jadwal.length - 1]?.tanggalJatuhTempo;
+  const skemaLabel = formatSkemaTenorLabel(
+    {
+      skemaTenor: contract.skemaTenor,
+      jumlahTenor: contract.jumlahTenor,
+      tanggalPinjam: contract.tanggalPinjam,
+      intervalHari: contract.intervalHari,
+    },
+    lastDue
+  );
+  const bungaLabel = formatMetodeBungaLabel(
+    contract.metodeBunga,
+    contract.nilaiBunga,
+    contract.skemaTenor === 'sekali_bayar'
+  );
+  const adminLabel =
+    contract.biayaAdmin > 0
+      ? `${formatRupiah(contract.biayaAdmin)} (${
+          contract.biayaAdminTipe === 'tambah_tagihan' ? 'Tambahkan ke Tagihan' : 'Potong Dana Cair'
+        })`
+      : 'Rp 0';
+  const dendaLabel = formatDendaLabel(
+    contract.dendaTipe,
+    contract.dendaNilai,
+    contract.gracePeriod
+  );
+
+  const scheduleLines: string[] = [];
+  if (contract.jadwal.length <= maxScheduleRows) {
+    for (const row of contract.jadwal) {
+      scheduleLines.push(
+        `${row.cicilanKe}. ${formatTanggalID(row.tanggalJatuhTempo)} — ${formatRupiah(row.total)}`
+      );
+    }
+  } else {
+    const headCount = Math.max(1, maxScheduleRows - 2);
+    for (const row of contract.jadwal.slice(0, headCount)) {
+      scheduleLines.push(
+        `${row.cicilanKe}. ${formatTanggalID(row.tanggalJatuhTempo)} — ${formatRupiah(row.total)}`
+      );
+    }
+    const omitted = contract.jadwal.length - headCount - 2;
+    if (omitted > 0) {
+      scheduleLines.push(`... (${omitted} angsuran lainnya, lihat PDF kontrak lengkap)`);
+    }
+    for (const row of contract.jadwal.slice(-2)) {
+      scheduleLines.push(
+        `${row.cicilanKe}. ${formatTanggalID(row.tanggalJatuhTempo)} — ${formatRupiah(row.total)}`
+      );
+    }
+  }
+
+  const lines: Array<string | null> = [
+    `*SURAT PERJANJIAN PINJAMAN*${contract.isDraft ? ' _(DRAF)_' : ''}`,
+    `${pengaturan.namaUsaha}`,
+    pengaturan.alamatUsaha ? pengaturan.alamatUsaha : null,
+    `--------------------------------`,
+    contract.isDraft ? `Status      : Draf Pratinjau` : `No. Kontrak : KTR/${contract.idPinjaman}`,
+    `Tanggal     : ${formatTanggalID(contract.tanggalPinjam)}`,
+    ``,
+    `*DATA DEBITUR (PIHAK KEDUA)*`,
+    `Nama        : ${contract.debitur.nama}`,
+    contract.debitur.noWa ? `No. WA      : ${contract.debitur.noWa}` : null,
+    contract.debitur.nik ? `NIK         : ${contract.debitur.nik}` : null,
+    contract.debitur.alamat ? `Alamat      : ${contract.debitur.alamat}` : null,
+    ``,
+    `*RINCIAN PINJAMAN & BIAYA*`,
+    `Pokok Pinjaman   : ${formatRupiah(contract.pokok)}`,
+    `Biaya Admin      : ${adminLabel}`,
+    `Dana Cair Bersih : *${formatRupiah(contract.danaCairBersih)}*`,
+    `Skema & Tenor    : ${skemaLabel}`,
+    `Bunga / Jasa     : ${bungaLabel}`,
+    `Total Bunga      : ${formatRupiah(contract.totalBunga)}`,
+    `Total Pengembalian: *${formatRupiah(contract.totalTagihan)}*`,
+    contract.agunan
+      ? `Agunan           : ${contract.agunan.jenis} — ${contract.agunan.deskripsi} (Taksiran ${formatRupiah(contract.agunan.nilai)})`
+      : null,
+    ``,
+    `*JADWAL PEMBAYARAN (${contract.jadwal.length} Angsuran)*`,
+    ...scheduleLines,
+    ``,
+    `*KETENTUAN PEMBAYARAN*`,
+    `• Transfer resmi ke: ${pengaturan.rekeningPembayaran}`,
+    `• Denda keterlambatan: ${dendaLabel}`,
+    `• Mohon kirimkan bukti transfer setiap kali melakukan pembayaran.`,
+    `--------------------------------`,
+    `Dengan menerima dana pencairan ini, kedua belah pihak menyetujui seluruh rincian di atas. Mohon balas pesan ini dengan *SETUJU* sebagai konfirmasi. Terima kasih.`,
+  ];
+
+  return lines.filter((line): line is string => line !== null).join('\n');
 }
 
 export function hitungSaldoKas(mutasiKas: MutasiKas[]): number {
