@@ -165,22 +165,22 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
 
   const renderSkorBadge = (skor: SkorKredit) => {
     if (skor === 'Grade A - Lancar') {
-      return 'inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold';
+      return 'text-[#1B7A37] font-semibold';
     }
     if (skor === 'Grade B - Pernah Telat') {
-      return 'inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
+      return 'text-[#C93400] font-semibold';
     }
     if (skor === 'Grade C - Menunggak') {
-      return 'inline-flex items-center px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold';
+      return 'text-[#D70015] font-semibold';
     }
-    return 'inline-flex items-center px-2 py-0.5 rounded-md bg-slate-900 text-rose-200 border border-slate-800 font-bold';
+    return 'text-[#1C1C1E] font-bold underline decoration-[#FF3B30] decoration-2 underline-offset-2';
   };
 
   const renderAvatarTint = (skor: SkorKredit) => {
-    if (skor === 'Grade A - Lancar') return 'bg-emerald-100 text-emerald-700';
-    if (skor === 'Grade B - Pernah Telat') return 'bg-amber-100 text-amber-800';
-    if (skor === 'Grade C - Menunggak') return 'bg-rose-100 text-rose-700';
-    return 'bg-slate-900 text-rose-200';
+    if (skor === 'Grade A - Lancar') return 'bg-gradient-to-br from-[#34C759] to-[#00C7BE] text-white shadow-xs';
+    if (skor === 'Grade B - Pernah Telat') return 'bg-gradient-to-br from-[#FF9500] to-[#FFCC00] text-white shadow-xs';
+    if (skor === 'Grade C - Menunggak') return 'bg-gradient-to-br from-[#FF3B30] to-[#FF2D55] text-white shadow-xs';
+    return 'bg-gradient-to-br from-[#3A3A3C] to-[#1C1C1E] text-white shadow-xs';
   };
 
   if (selectedDetail) {
@@ -194,17 +194,17 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectDebitur(null)}
-              className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"
+              className="w-9 h-9 rounded-full bg-white/90 text-[#1C1C1E] shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:bg-white flex items-center justify-center shrink-0 ios-btn-press"
               aria-label="Kembali ke daftar debitur"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 break-words">{debitur.nama}</h1>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C1C1E] break-words">{debitur.nama}</h1>
                 <span className={`text-xs ${renderSkorBadge(skor)}`}>{skor}</span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 break-words">
+              <p className="text-xs text-[#636366] mt-0.5 break-words">
                 {debitur.id} · Terdaftar {formatTanggalID(debitur.createdAt)}
               </p>
             </div>
@@ -215,7 +215,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1B7A37] bg-[#34C759]/14 rounded-full hover:bg-[#34C759]/22 ios-btn-press"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               Chat WA
@@ -223,7 +223,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
             <button
               type="button"
               onClick={() => openEditModal(debitur)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1C1C1E] bg-white/90 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:bg-white ios-btn-press"
             >
               <Edit3 className="w-3.5 h-3.5" />
               Edit Profil
@@ -231,7 +231,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
             <button
               type="button"
               onClick={() => onCreateLoanForDebitur(debitur.id)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-[0_3px_10px_rgba(0,98,214,0.28)] hover:opacity-95 ios-btn-press"
             >
               <Plus className="w-3.5 h-3.5" />
               Buat Pinjaman
@@ -239,10 +239,10 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-gradient-to-b from-violet-50/50 to-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-slate-900 pb-2.5 border-b border-slate-200/80 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="ios-card-solid p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#1C1C1E] pb-3 border-b border-black/[0.06] flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#AF52DE] to-[#5856D6] text-white flex items-center justify-center shadow-xs">
                 <UserCheck className="w-4 h-4" />
               </span>
               Informasi Identitas & Kontak
@@ -279,19 +279,19 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
             </dl>
           </div>
 
-          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+          <div className="lg:col-span-2 ios-card-solid overflow-hidden">
+            <div className="px-5 py-4 border-b border-black/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#0A84FF] to-[#5856D6] text-white flex items-center justify-center shadow-xs">
                   <FileText className="w-4 h-4" />
                 </span>
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
+                  <h2 className="text-sm font-bold text-[#1C1C1E]">
                     Riwayat Pinjaman ({loans.length})
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#636366]">
                     Pokok aktif saat ini:{' '}
-                    <span className="font-mono-tabular font-semibold text-indigo-700">
+                    <span className="font-mono-tabular font-bold text-[#0062D6]">
                       {formatRupiah(totalPokokAktif)}
                     </span>
                   </p>
@@ -423,19 +423,19 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-[22px] sm:text-[28px] font-extrabold text-[#1C1C1E] tracking-tight leading-tight">
             Data Debitur (CRM)
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#636366] mt-1">
             Kelola profil nasabah, pemeringkatan skor kredit otomatis, dan riwayat pinjaman.
           </p>
         </div>
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-[0_4px_14px_rgba(0,98,214,0.3)] hover:opacity-95 whitespace-nowrap shrink-0 ios-btn-press"
         >
           <UserPlus className="w-4 h-4" />
           Tambah Debitur
@@ -443,28 +443,28 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="ios-card-solid p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#8E8E93] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             aria-label="Cari debitur"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama, NIK, nomor WA, atau usaha..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+            className="w-full pl-9 pr-3.5 py-2 text-sm ios-input rounded-full"
           />
         </div>
 
         <div className="flex items-center gap-2 min-w-0">
-          <label htmlFor="filter-skor" className="text-xs font-medium text-slate-500 shrink-0">
+          <label htmlFor="filter-skor" className="text-xs font-semibold text-[#636366] shrink-0">
             Skor Kredit:
           </label>
           <select
             id="filter-skor"
             value={filterSkor}
             onChange={(e) => setFilterSkor(e.target.value as 'semua' | SkorKredit)}
-            className="flex-1 sm:flex-none min-w-0 px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+            className="flex-1 sm:flex-none min-w-0 px-3 py-2 text-xs font-semibold ios-input"
           >
             <option value="semua">Semua Grade</option>
             <option value="Grade A - Lancar">Grade A - Lancar</option>
@@ -476,9 +476,9 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
       </div>
 
       {/* Debitur Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="ios-card-solid overflow-hidden">
         {filteredList.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-[#636366]">
             Tidak ada data debitur yang sesuai dengan filter pencarian.
           </div>
         ) : (
@@ -518,22 +518,22 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                   <span className={`text-[11px] ${renderSkorBadge(skor)}`}>{skor}</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                <div className="grid grid-cols-2 gap-2.5 p-3 rounded-[14px] bg-[#F2F2F7]/80 text-xs">
                   <div className="min-w-0">
-                    <span className="text-slate-500 block">WhatsApp</span>
-                    <span className="font-mono-tabular font-medium text-slate-900 mt-0.5 block truncate">
+                    <span className="text-[#636366] block">WhatsApp</span>
+                    <span className="font-mono-tabular font-semibold text-[#1C1C1E] mt-0.5 block truncate">
                       {debitur.noWa}
                     </span>
-                    <span className="text-[11px] font-mono-tabular text-slate-400 block truncate">
+                    <span className="text-[11px] font-mono-tabular text-[#8E8E93] block truncate">
                       NIK: {debitur.nik || '-'}
                     </span>
                   </div>
                   <div className="text-right min-w-0">
-                    <span className="text-slate-500 block">Pinjaman Aktif</span>
-                    <span className="font-mono-tabular font-bold text-slate-900 mt-0.5 block">
+                    <span className="text-[#636366] block">Pinjaman Aktif</span>
+                    <span className="font-mono-tabular font-bold text-[#1C1C1E] mt-0.5 block">
                       {formatRupiah(totalPokokAktif)}
                     </span>
-                    <span className="text-[11px] text-slate-400 block">
+                    <span className="text-[11px] text-[#8E8E93] block">
                       {loans.length} total pinjaman
                     </span>
                   </div>
@@ -544,7 +544,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     type="button"
                     onClick={() => onSelectDebitur(debitur.id)}
                     aria-label={`Lihat profil ${debitur.nama}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/10 rounded-full hover:bg-[#007AFF]/16 ios-btn-press"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Profil
@@ -553,7 +553,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     type="button"
                     onClick={() => openEditModal(debitur)}
                     aria-label={`Edit ${debitur.nama}`}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] ios-btn-press"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit
@@ -562,7 +562,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     type="button"
                     onClick={() => setConfirmDelete(debitur)}
                     aria-label={`Hapus ${debitur.nama}`}
-                    className="p-1.5 rounded-lg text-slate-500 bg-white border border-slate-200 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+                    className="w-8 h-8 rounded-full text-[#636366] bg-[#F2F2F7] hover:text-[#D70015] hover:bg-[#FF3B30]/12 flex items-center justify-center ios-btn-press"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -575,25 +575,25 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                  <th className="py-3 px-4">Nama & Pekerjaan</th>
+                <tr className="border-b border-black/[0.06] bg-[#F2F2F7]/55 text-xs font-semibold text-[#636366]">
+                  <th className="py-3 px-5">Nama & Pekerjaan</th>
                   <th className="py-3 px-4">No. WhatsApp / NIK</th>
                   <th className="py-3 px-4">Skor Kredit</th>
                   <th className="py-3 px-4 text-right">Pinjaman Aktif</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-3 px-5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-black/[0.05] text-sm">
                 {filteredList.map(({ debitur, loans, skor, totalPokokAktif }) => (
-                  <tr key={debitur.id} className="hover:bg-indigo-50/35 transition-colors">
-                    <td className="py-3.5 px-4">
+                  <tr key={debitur.id} className="hover:bg-[#007AFF]/[0.03] transition-colors">
+                    <td className="py-3.5 px-5">
                       <button
                         type="button"
                         onClick={() => onSelectDebitur(debitur.id)}
                         className="flex items-center gap-3 text-left group"
                       >
                         <span
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${renderAvatarTint(
+                          className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${renderAvatarTint(
                             skor
                           )}`}
                         >
@@ -605,18 +605,18 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                             .toUpperCase()}
                         </span>
                         <span>
-                          <span className="block font-semibold text-slate-900 group-hover:text-indigo-600">
+                          <span className="block font-semibold text-[#1C1C1E] group-hover:text-[#0062D6]">
                             {debitur.nama}
                           </span>
-                          <span className="block text-xs text-slate-500">
+                          <span className="block text-xs text-[#636366]">
                             {debitur.pekerjaan || 'Pekerjaan belum diisi'} · {debitur.id}
                           </span>
                         </span>
                       </button>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-mono-tabular text-slate-900">{debitur.noWa}</div>
-                      <div className="text-xs font-mono-tabular text-slate-400">
+                      <div className="font-mono-tabular text-[#1C1C1E]">{debitur.noWa}</div>
+                      <div className="text-xs font-mono-tabular text-[#8E8E93]">
                         NIK: {debitur.nik || '-'}
                       </div>
                     </td>
@@ -624,20 +624,20 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                       <span className={`text-xs ${renderSkorBadge(skor)}`}>{skor}</span>
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div className="font-mono-tabular font-semibold text-slate-900">
+                      <div className="font-mono-tabular font-bold text-[#1C1C1E]">
                         {formatRupiah(totalPokokAktif)}
                       </div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-[#8E8E93]">
                         {loans.length} total pinjaman
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => onSelectDebitur(debitur.id)}
                           aria-label={`Lihat profil ${debitur.nama}`}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50"
+                          className="p-2 rounded-full text-[#636366] hover:text-[#0062D6] hover:bg-[#007AFF]/10 transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -645,7 +645,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                           type="button"
                           onClick={() => openEditModal(debitur)}
                           aria-label={`Edit ${debitur.nama}`}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                          className="p-2 rounded-full text-[#636366] hover:text-[#1C1C1E] hover:bg-black/[0.06] transition-colors"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -653,7 +653,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                           type="button"
                           onClick={() => setConfirmDelete(debitur)}
                           aria-label={`Hapus ${debitur.nama}`}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                          className="p-2 rounded-full text-[#636366] hover:text-[#D70015] hover:bg-[#FF3B30]/10 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -671,21 +671,21 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
       {/* Add / Edit Debitur Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/35 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="debitur-modal-title"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 id="debitur-modal-title" className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06]">
+              <h3 id="debitur-modal-title" className="text-base font-bold text-[#1C1C1E]">
                 {editingId ? 'Edit Data Debitur' : 'Tambah Debitur Baru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Tutup modal debitur"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                className="w-8 h-8 rounded-full bg-black/[0.06] text-[#3A3A3C] hover:bg-black/[0.1] flex items-center justify-center ios-btn-press"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -704,7 +704,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     value={form.nama}
                     onChange={(e) => setForm({ ...form, nama: e.target.value })}
                     placeholder="Contoh: Hendra Kusuma"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm ios-input"
                   />
                 </div>
                 <div>
@@ -718,7 +718,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     value={form.noWa}
                     onChange={(e) => setForm({ ...form, noWa: e.target.value })}
                     placeholder="081234567890"
-                    className="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono-tabular ios-input"
                   />
                 </div>
               </div>
@@ -734,7 +734,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     value={form.nik}
                     onChange={(e) => setForm({ ...form, nik: e.target.value })}
                     placeholder="16 digit NIK"
-                    className="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono-tabular ios-input"
                   />
                 </div>
                 <div>
@@ -747,7 +747,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     value={form.pekerjaan}
                     onChange={(e) => setForm({ ...form, pekerjaan: e.target.value })}
                     placeholder="Contoh: Pedagang Sembako"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm ios-input"
                   />
                 </div>
               </div>
@@ -762,7 +762,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                   value={form.alamat}
                   onChange={(e) => setForm({ ...form, alamat: e.target.value })}
                   placeholder="Alamat domisili saat ini"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 text-sm ios-input"
                 />
               </div>
 
@@ -777,7 +777,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     value={form.kontakDarurat}
                     onChange={(e) => setForm({ ...form, kontakDarurat: e.target.value })}
                     placeholder="Nama (Hubungan) - No HP"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm ios-input"
                   />
                 </div>
                 <div>
@@ -788,7 +788,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                     id="deb-status"
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value as DebiturStatus })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="w-full px-3.5 py-2.5 text-sm ios-input"
                   >
                     <option value="aktif">Aktif</option>
                     <option value="blacklist">Blacklist</option>
@@ -806,7 +806,7 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                   value={form.catatan}
                   onChange={(e) => setForm({ ...form, catatan: e.target.value })}
                   placeholder="Catatan riwayat atau kesepakatan khusus"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 text-sm ios-input"
                 />
               </div>
 
@@ -816,17 +816,17 @@ export const DebiturView: React.FC<DebiturViewProps> = ({
                 </p>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 text-sm font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] ios-btn-press"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0062D6] rounded-full hover:bg-[#0051B3] shadow-xs ios-btn-press"
                 >
                   {editingId ? 'Simpan Perubahan' : 'Simpan Debitur'}
                 </button>

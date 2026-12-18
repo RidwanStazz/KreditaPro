@@ -209,18 +209,18 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/35 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
     >
-      <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-          <div>
-            <h3 id="payment-modal-title" className="text-base font-semibold text-slate-900">
+      <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06]">
+          <div className="min-w-0 pr-2">
+            <h3 id="payment-modal-title" className="text-base font-bold text-[#1C1C1E] tracking-tight">
               Proses Cicilan & Penjadwalan
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#636366] mt-0.5 truncate">
               {item.debitur?.nama ?? 'Debitur'} · {item.pinjaman.id} · Cicilan ke-{item.cicilan.cicilanKe}/{item.pinjaman.jumlahTenor}
             </p>
           </div>
@@ -228,7 +228,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal pembayaran"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-full bg-black/[0.06] text-[#48484A] hover:bg-black/[0.11] hover:text-[#1C1C1E] flex items-center justify-center transition-colors shrink-0 ios-btn-press"
           >
             <X className="w-4 h-4" />
           </button>
@@ -236,14 +236,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
           {/* Action Mode Switcher */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-lg">
+          <div className="ios-segmented grid grid-cols-2 sm:grid-cols-4 gap-1">
             <button
               type="button"
               onClick={() => handleModeSwitch('penuh')}
-              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-[10px] transition-all whitespace-nowrap ${
                 mode === 'penuh'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'ios-segmented-active text-[#0062D6]'
+                  : 'text-[#48484A] hover:text-[#1C1C1E]'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -252,10 +252,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => handleModeSwitch('sebagian')}
-              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-[10px] transition-all whitespace-nowrap ${
                 mode === 'sebagian'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'ios-segmented-active text-[#0062D6]'
+                  : 'text-[#48484A] hover:text-[#1C1C1E]'
               }`}
             >
               <CreditCard className="w-3.5 h-3.5 shrink-0" />
@@ -264,10 +264,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => handleModeSwitch('pelunasan')}
-              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-[10px] transition-all whitespace-nowrap ${
                 mode === 'pelunasan'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'ios-segmented-active text-[#0062D6]'
+                  : 'text-[#48484A] hover:text-[#1C1C1E]'
               }`}
             >
               <FastForward className="w-3.5 h-3.5 shrink-0" />
@@ -276,10 +276,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => handleModeSwitch('reschedule')}
-              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-[10px] transition-all whitespace-nowrap ${
                 mode === 'reschedule'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'ios-segmented-active text-[#0062D6]'
+                  : 'text-[#48484A] hover:text-[#1C1C1E]'
               }`}
             >
               <CalendarClock className="w-3.5 h-3.5 shrink-0" />
@@ -288,7 +288,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </div>
 
           {/* Summary Box */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-2 gap-3 text-xs">
+          <div className="bg-[#F2F2F7] rounded-[16px] p-3.5 grid grid-cols-2 gap-3 text-xs">
             <div>
               <span className="text-slate-500 block">Jatuh Tempo</span>
               <span className="font-semibold text-slate-900 mt-0.5 block">
@@ -325,8 +325,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           {mode === 'reschedule' ? (
             <div className="space-y-4">
               <div>
-                <label htmlFor="reschedule-date" className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Tanggal Jatuh Tempo Baru <span className="text-rose-600">*</span>
+                <label htmlFor="reschedule-date" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
+                  Tanggal Jatuh Tempo Baru <span className="text-[#D70015]">*</span>
                 </label>
                 <input
                   id="reschedule-date"
@@ -334,11 +334,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   value={tanggalBaru}
                   onChange={(e) => setTanggalBaru(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="ios-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="reschedule-note" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="reschedule-note" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
                   Alasan Perubahan Jadwal
                 </label>
                 <input
@@ -347,14 +347,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
                   placeholder="Contoh: Kesepakatan perpanjangan hingga gajian"
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="ios-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               {mode === 'pelunasan' && (
-                <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-900">
+                <div className="p-3.5 bg-[#007AFF]/[0.09] rounded-[14px] text-xs text-[#0040DD]">
                   Pelunasan dipercepat akan menandai seluruh{' '}
                   <strong>{unpaidInstallments.length} cicilan tersisa</strong> menjadi{' '}
                   <strong>Lunas</strong> sekaligus. Sisa pokok seluruh tenor:{' '}
@@ -364,8 +364,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="pay-date" className="block text-xs font-medium text-slate-700 mb-1.5">
-                    Tanggal Bayar <span className="text-rose-600">*</span>
+                  <label htmlFor="pay-date" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
+                    Tanggal Bayar <span className="text-[#D70015]">*</span>
                   </label>
                   <input
                     id="pay-date"
@@ -373,7 +373,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     value={tanggalBayar}
                     onChange={(e) => setTanggalBayar(e.target.value)}
                     required
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                    className="ios-input w-full px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <CurrencyInput
@@ -408,7 +408,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               />
 
               <div>
-                <label htmlFor="pay-note" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="pay-note" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
                   Catatan Pembayaran
                 </label>
                 <input
@@ -417,7 +417,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
                   placeholder="Contoh: Transfer BCA / Pembayaran Tunai"
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="ios-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
@@ -497,22 +497,22 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           )}
 
           {error && (
-            <p className="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+            <p className="text-xs font-medium text-[#D70015] bg-[#FF3B30]/10 rounded-[12px] px-3 py-2">
               {error}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-black/[0.06]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="px-4 py-2.5 text-sm font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-[#E5E5EA] transition-colors ios-btn-press"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-sm hover:opacity-95 transition-opacity ios-btn-press"
             >
               {mode === 'reschedule' ? 'Simpan Jadwal Baru' : 'Konfirmasi & Terbitkan Struk'}
             </button>

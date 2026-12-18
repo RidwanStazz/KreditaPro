@@ -2,14 +2,152 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --ios-bg: #f2f2f7;
+    --ios-ink: #1c1c1e;
+    --ios-secondary: #636366;
+    --ios-blue: #007aff;
+    --ios-blue-strong: #0062d6;
+    --ios-green: #248a3d;
+    --ios-red: #d70015;
+    --ios-orange: #c93400;
+    --ios-indigo: #5856d6;
+    --ios-purple: #af52de;
+    --ios-teal: #0071a4;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--ios-bg);
+    color: var(--ios-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+}
+
+@layer components {
+  .ios-canvas {
+    background-color: #f2f2f7;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(0, 122, 255, 0.14) 0px, transparent 48%),
+      radial-gradient(at 52% 0%, rgba(175, 82, 222, 0.1) 0px, transparent 44%),
+      radial-gradient(at 100% 0%, rgba(52, 199, 89, 0.12) 0px, transparent 46%),
+      radial-gradient(at 100% 70%, rgba(255, 149, 0, 0.08) 0px, transparent 48%),
+      radial-gradient(at 0% 85%, rgba(90, 200, 250, 0.11) 0px, transparent 50%);
+    background-repeat: no-repeat;
+  }
+
+  .ios-card {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 22px;
+    box-shadow:
+      0 2px 14px rgba(15, 23, 42, 0.045),
+      0 0 0 1px rgba(15, 23, 42, 0.045);
+  }
+
+  .ios-card-solid {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow:
+      0 2px 14px rgba(15, 23, 42, 0.045),
+      0 0 0 1px rgba(15, 23, 42, 0.045);
+  }
+
+  .ios-glass-sidebar {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+  }
+
+  .ios-glass-header {
+    background: rgba(242, 242, 247, 0.82);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+  }
+
+  .ios-glass-tabbar {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+  }
+
+  .ios-glass-popover {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow:
+      0 20px 50px rgba(15, 23, 42, 0.16),
+      0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+
+  .ios-segmented {
+    background: rgba(118, 118, 128, 0.12);
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .ios-segmented-active {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.08),
+      0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .ios-wallet-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ios-wallet-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 56%);
+    pointer-events: none;
+  }
+
+  .ios-input {
+    background-color: rgba(118, 118, 128, 0.09);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #1c1c1e;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ios-input:focus {
+    background-color: #ffffff;
+    border-color: #007aff;
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.14);
+    outline: none;
+  }
+
+  .ios-btn-press {
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  .ios-btn-press:active {
+    transform: scale(0.975);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ios-btn-press:active {
+    transform: none;
   }
 }
 

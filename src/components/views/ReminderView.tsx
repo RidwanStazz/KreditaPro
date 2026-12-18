@@ -151,8 +151,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
     id: ReminderTab;
     label: string;
     count: number;
-    activeClass: string;
-    inactiveClass: string;
+    activeTextClass: string;
     badgeActiveClass: string;
     badgeInactiveClass: string;
   }> = [
@@ -160,48 +159,44 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
       id: 'menunggak',
       label: 'Menunggak',
       count: counts.menunggak,
-      activeClass: 'bg-rose-600 text-white shadow-sm border border-rose-600',
-      inactiveClass: 'bg-white text-slate-600 border border-slate-200 hover:bg-rose-50/70 hover:text-rose-700',
-      badgeActiveClass: 'bg-rose-800/40 text-white',
-      badgeInactiveClass: counts.menunggak > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500',
+      activeTextClass: 'text-[#D70015]',
+      badgeActiveClass: 'bg-[#FF3B30] text-white',
+      badgeInactiveClass: counts.menunggak > 0 ? 'bg-[#FF3B30]/14 text-[#D70015]' : 'bg-black/[0.06] text-[#636366]',
     },
     {
       id: 'hari_ini',
       label: 'Hari Ini (H-0)',
       count: counts.hari_ini,
-      activeClass: 'bg-amber-500 text-white shadow-sm border border-amber-500',
-      inactiveClass: 'bg-white text-slate-600 border border-slate-200 hover:bg-amber-50/70 hover:text-amber-800',
-      badgeActiveClass: 'bg-amber-700/35 text-white',
-      badgeInactiveClass: counts.hari_ini > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500',
+      activeTextClass: 'text-[#C93400]',
+      badgeActiveClass: 'bg-[#FF9500] text-white',
+      badgeInactiveClass: counts.hari_ini > 0 ? 'bg-[#FF9500]/15 text-[#C93400]' : 'bg-black/[0.06] text-[#636366]',
     },
     {
       id: 'segera',
       label: 'Segera (H-1–3)',
       count: counts.segera,
-      activeClass: 'bg-sky-600 text-white shadow-sm border border-sky-600',
-      inactiveClass: 'bg-white text-slate-600 border border-slate-200 hover:bg-sky-50/70 hover:text-sky-700',
-      badgeActiveClass: 'bg-sky-800/35 text-white',
-      badgeInactiveClass: counts.segera > 0 ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-500',
+      activeTextClass: 'text-[#0062D6]',
+      badgeActiveClass: 'bg-[#007AFF] text-white',
+      badgeInactiveClass: counts.segera > 0 ? 'bg-[#007AFF]/14 text-[#0062D6]' : 'bg-black/[0.06] text-[#636366]',
     },
     {
       id: 'minggu_ini',
       label: 'Minggu Ini (H-4–7)',
       count: counts.minggu_ini,
-      activeClass: 'bg-indigo-600 text-white shadow-sm border border-indigo-600',
-      inactiveClass: 'bg-white text-slate-600 border border-slate-200 hover:bg-indigo-50/70 hover:text-indigo-700',
-      badgeActiveClass: 'bg-indigo-800/35 text-white',
-      badgeInactiveClass: counts.minggu_ini > 0 ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500',
+      activeTextClass: 'text-[#3634A3]',
+      badgeActiveClass: 'bg-[#5856D6] text-white',
+      badgeInactiveClass: counts.minggu_ini > 0 ? 'bg-[#5856D6]/14 text-[#3634A3]' : 'bg-black/[0.06] text-[#636366]',
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-[22px] sm:text-[28px] font-extrabold text-[#1C1C1E] tracking-tight leading-tight">
             Reminder & Kalender Jatuh Tempo
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#636366] mt-1">
             Prioritaskan penagihan WhatsApp otomatis dan pantau jadwal jatuh tempo bulanan.
           </p>
         </div>
@@ -209,7 +204,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
         <button
           type="button"
           onClick={handleEnableBrowserNotification}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0062D6] bg-white/90 rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.05),0_0_0_1px_rgba(0,0,0,0.05)] hover:bg-white whitespace-nowrap shrink-0 ios-btn-press"
         >
           <BellRing className="w-4 h-4" />
           {notifPermission === 'granted'
@@ -218,11 +213,11 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left: Smart Filter Tabs + Collection List */}
-        <section className="xl:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          <div className="p-2.5 border-b border-slate-200 bg-slate-50/80">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist" aria-label="Filter status jatuh tempo">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* Left: iOS Segmented Filter Tabs + Collection List */}
+        <section className="xl:col-span-7 ios-card-solid overflow-hidden">
+          <div className="p-3 sm:p-4 border-b border-black/[0.06]">
+            <div className="ios-segmented grid grid-cols-2 sm:flex sm:items-center gap-1" role="tablist" aria-label="Filter status jatuh tempo">
               {tabs.map((tab) => {
                 const active = activeFilter === tab.id;
                 return (
@@ -232,13 +227,15 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveFilter(tab.id)}
-                    className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors min-w-0 ${
-                      active ? tab.activeClass : tab.inactiveClass
+                    className={`sm:flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] sm:text-xs font-semibold transition-all min-w-0 whitespace-nowrap ${
+                      active
+                        ? `ios-segmented-active ${tab.activeTextClass}`
+                        : 'text-[#48484A] hover:text-[#1C1C1E] rounded-[10px]'
                     }`}
                   >
                     <span className="truncate">{tab.label}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded font-mono-tabular text-[11px] font-bold ${
+                      className={`min-w-[20px] h-5 px-1.5 rounded-full font-mono-tabular text-[10.5px] font-bold inline-flex items-center justify-center shrink-0 ${
                         active ? tab.badgeActiveClass : tab.badgeInactiveClass
                       }`}
                     >
@@ -250,7 +247,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-black/[0.06]">
             {filteredList.length === 0 ? (
               <div className="p-10 text-center text-sm text-slate-500">
                 Tidak ada tagihan pada kategori ini.
@@ -261,26 +258,17 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                   item.debitur?.noWa ?? '',
                   buatPesanWaTagihan(item, pengaturan)
                 );
-                const rowBg =
-                  item.kategori === 'menunggak'
-                    ? 'bg-rose-50/35 hover:bg-rose-50/65'
-                    : item.kategori === 'hari_ini'
-                    ? 'bg-amber-50/35 hover:bg-amber-50/65'
-                    : item.kategori === 'segera'
-                    ? 'bg-sky-50/30 hover:bg-sky-50/60'
-                    : 'bg-indigo-50/25 hover:bg-indigo-50/50';
-
                 const amountColor =
                   item.kategori === 'menunggak'
-                    ? 'text-rose-700'
+                    ? 'text-[#D70015]'
                     : item.kategori === 'hari_ini'
-                    ? 'text-amber-700'
-                    : 'text-indigo-700';
+                    ? 'text-[#C93400]'
+                    : 'text-[#0062D6]';
 
                 return (
                   <div
                     key={item.cicilan.id}
-                    className={`p-4 sm:p-5 transition-colors ${rowBg}`}
+                    className="p-4 sm:p-5 hover:bg-black/[0.018] transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
@@ -288,43 +276,45 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenPinjamanDetail(item.pinjaman.id)}
-                            className="text-base font-semibold text-slate-900 hover:text-indigo-600 text-left"
+                            className="text-base font-bold text-[#1C1C1E] hover:text-[#0062D6] text-left"
                           >
                             {item.debitur?.nama ?? 'Debitur'}
                           </button>
-                          <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-mono-tabular text-slate-600">
-                            {item.pinjaman.id}
-                          </span>
-                          <span className="text-xs font-medium text-slate-600">
-                            Cicilan {item.cicilan.cicilanKe}/{item.pinjaman.jumlahTenor}
+                          <span className="text-xs font-mono-tabular text-[#636366]">
+                            {item.pinjaman.id} · Cicilan {item.cicilan.cicilanKe}/{item.pinjaman.jumlahTenor}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#636366]">
                           <span>Jatuh Tempo: {formatTanggalID(item.cicilan.tanggalJatuhTempo)}</span>
                           <span>·</span>
                           <span>WA: {item.debitur?.noWa ?? '-'}</span>
                           {item.kategori === 'menunggak' && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 font-semibold">
-                              <AlertTriangle className="w-3 h-3" />
-                              Telat {item.hariTelat} Hari
-                            </span>
+                            <>
+                              <span>·</span>
+                              <span className="inline-flex items-center gap-1 text-[#D70015] font-semibold">
+                                <AlertTriangle className="w-3.5 h-3.5" />
+                                Telat {item.hariTelat} Hari
+                              </span>
+                            </>
                           )}
                           {item.kategori === 'hari_ini' && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 font-semibold">
-                              Jatuh Tempo Hari Ini
-                            </span>
+                            <>
+                              <span>·</span>
+                              <span className="text-[#C93400] font-semibold">Jatuh Tempo Hari Ini</span>
+                            </>
                           )}
                           {item.kategori === 'segera' && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-200 font-semibold">
-                              {item.selisihHari} Hari Lagi
-                            </span>
+                            <>
+                              <span>·</span>
+                              <span className="text-[#0062D6] font-semibold">{item.selisihHari} Hari Lagi</span>
+                            </>
                           )}
                         </div>
 
                         {item.cicilan.terakhirDiingatkan && (
-                          <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 pt-1">
-                            <Clock className="w-3.5 h-3.5 text-indigo-500" />
+                          <div className="inline-flex items-center gap-1.5 text-xs text-[#636366] pt-1">
+                            <Clock className="w-3.5 h-3.5 text-[#007AFF]" />
                             <span>
                               Terakhir diingatkan: {formatTanggalWaktuID(item.cicilan.terakhirDiingatkan)}
                             </span>
@@ -333,20 +323,20 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                       </div>
 
                       <div className="sm:text-right shrink-0">
-                        <p className="text-xs text-slate-500">Total Tagihan</p>
-                        <p className={`text-lg font-bold font-mono-tabular ${amountColor}`}>
+                        <p className="text-xs text-[#636366]">Total Tagihan</p>
+                        <p className={`text-lg font-extrabold font-mono-tabular ${amountColor}`}>
                           {formatRupiah(item.sisaTagihan)}
                         </p>
                         {item.dendaBerjalan > 0 && (
-                          <p className="text-xs font-mono-tabular text-rose-600 font-medium">
+                          <p className="text-xs font-mono-tabular text-[#D70015] font-medium">
                             Termasuk denda {formatRupiah(item.dendaBerjalan)}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-xs text-slate-500 font-mono-tabular">
+                    <div className="mt-3.5 pt-3 border-t border-black/[0.05] flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs text-[#636366] font-mono-tabular">
                         Pokok {formatRupiah(item.cicilan.pokok)} + Bunga {formatRupiah(item.cicilan.bunga)}
                       </div>
                       <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2">
@@ -355,7 +345,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => onTagihWa(item.cicilan.id)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-[#1B7A37] bg-[#34C759]/14 rounded-full hover:bg-[#34C759]/22 ios-btn-press"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           Tagih WA
@@ -363,7 +353,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onCatatBayar(item)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-white bg-[#0062D6] rounded-full hover:bg-[#0051B3] shadow-xs ios-btn-press"
                         >
                           <CreditCard className="w-3.5 h-3.5" />
                           Catat Bayar
@@ -377,14 +367,14 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
           </div>
         </section>
 
-        {/* Right: Interactive Monthly Calendar */}
-        <section className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-xs min-w-0">
+        {/* Right: Interactive Apple Monthly Calendar */}
+        <section className="xl:col-span-5 ios-card-solid p-4 sm:p-5 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#FF3B30] to-[#FF9500] text-white shadow-sm shadow-[#FF3B30]/25 flex items-center justify-center">
                 <CalendarIcon className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-bold text-[#1C1C1E]">
                 {formatBulanTahunID(calYear, calMonth0)}
               </h2>
             </div>
@@ -393,7 +383,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                 type="button"
                 onClick={handlePrevMonth}
                 aria-label="Bulan sebelumnya"
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="w-8 h-8 rounded-full bg-[#F2F2F7] text-[#1C1C1E] hover:bg-black/[0.08] flex items-center justify-center ios-btn-press"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -404,7 +394,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                   setCalMonth0(todayMonth - 1);
                   setSelectedDateISO(todayISO);
                 }}
-                className="px-2.5 py-1 text-xs font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50"
+                className="px-3 py-1.5 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/10 rounded-full hover:bg-[#007AFF]/16 ios-btn-press"
               >
                 Hari Ini
               </button>
@@ -412,7 +402,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                 type="button"
                 onClick={handleNextMonth}
                 aria-label="Bulan berikutnya"
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="w-8 h-8 rounded-full bg-[#F2F2F7] text-[#1C1C1E] hover:bg-black/[0.08] flex items-center justify-center ios-btn-press"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -446,35 +436,37 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                   type="button"
                   onClick={() => setSelectedDateISO(cell.iso)}
                   aria-label={`Tanggal ${formatTanggalID(cell.iso)} (${dayItems.length} cicilan)`}
-                  className={`h-11 rounded-lg flex flex-col items-center justify-center relative transition-colors text-xs font-medium ${
+                  className={`h-11 rounded-full flex flex-col items-center justify-center relative transition-all text-xs font-semibold ios-btn-press ${
                     isSelected
-                      ? 'bg-indigo-600 text-white'
+                      ? isToday
+                        ? 'bg-[#D70015] text-white shadow-sm'
+                        : 'bg-[#0062D6] text-white shadow-sm'
                       : isToday
-                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      ? 'bg-[#FF3B30]/12 text-[#D70015]'
+                      : 'text-[#1C1C1E] hover:bg-black/[0.05]'
                   }`}
                 >
-                  <span className="font-mono-tabular">{cell.day}</span>
+                  <span className="font-mono-tabular leading-none">{cell.day}</span>
                   {dayItems.length > 0 && (
-                    <span className="flex items-center gap-0.5 mt-0.5">
+                    <span className="flex items-center gap-0.5 mt-1">
                       {hasMenunggak && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? 'bg-rose-300' : 'bg-rose-600'
+                            isSelected ? 'bg-white' : 'bg-[#FF3B30]'
                           }`}
                         />
                       )}
                       {hasMendatang && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? 'bg-amber-300' : 'bg-amber-500'
+                            isSelected ? 'bg-white/85' : 'bg-[#FF9500]'
                           }`}
                         />
                       )}
                       {hasLunas && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? 'bg-emerald-300' : 'bg-emerald-600'
+                            isSelected ? 'bg-white/85' : 'bg-[#34C759]'
                           }`}
                         />
                       )}
@@ -486,28 +478,28 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-black/[0.06] text-xs text-[#636366]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              <span className="w-2 h-2 rounded-full bg-[#FF3B30]" />
               Menunggak
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
+              <span className="w-2 h-2 rounded-full bg-[#FF9500]" />
               Mendatang / Hari Ini
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              <span className="w-2 h-2 rounded-full bg-[#34C759]" />
               Lunas
             </span>
           </div>
 
           {/* Selected Date List */}
-          <div className="pt-3 border-t border-slate-200">
-            <h3 className="text-xs font-semibold text-slate-700 mb-2.5">
+          <div className="pt-3 border-t border-black/[0.06]">
+            <h3 className="text-xs font-bold text-[#3A3A3C] mb-2.5">
               Jadwal Tanggal {selectedDateISO ? formatTanggalID(selectedDateISO) : '-'}
             </h3>
             {selectedDateInstallments.length === 0 ? (
-              <p className="text-xs text-slate-400 py-3">
+              <p className="text-xs text-[#8E8E93] py-3">
                 Tidak ada jatuh tempo cicilan pada tanggal ini.
               </p>
             ) : (
@@ -515,31 +507,31 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                 {selectedDateInstallments.map((item) => (
                   <div
                     key={item.cicilan.id}
-                    className={`p-3 rounded-lg border flex items-center justify-between gap-2 ${
+                    className={`p-3.5 rounded-[16px] flex items-center justify-between gap-2 ${
                       item.kategori === 'lunas'
-                        ? 'bg-emerald-50/70 border-emerald-200'
+                        ? 'bg-[#34C759]/10'
                         : item.kategori === 'menunggak'
-                        ? 'bg-rose-50/70 border-rose-200'
-                        : 'bg-amber-50/70 border-amber-200'
+                        ? 'bg-[#FF3B30]/10'
+                        : 'bg-[#FF9500]/10'
                     }`}
                   >
                     <div className="min-w-0">
                       <button
                         type="button"
                         onClick={() => onOpenPinjamanDetail(item.pinjaman.id)}
-                        className="text-sm font-semibold text-slate-900 hover:text-indigo-600 truncate block text-left"
+                        className="text-sm font-bold text-[#1C1C1E] hover:text-[#0062D6] truncate block text-left"
                       >
                         {item.debitur?.nama ?? 'Debitur'}
                       </button>
-                      <p className="text-xs text-slate-500 break-words">
+                      <p className="text-xs text-[#636366] break-words">
                         {item.pinjaman.id} · Ke-{item.cicilan.cicilanKe} ·{' '}
                         <span
                           className={
                             item.kategori === 'lunas'
-                              ? 'text-emerald-600 font-medium'
+                              ? 'text-[#1B7A37] font-semibold'
                               : item.kategori === 'menunggak'
-                              ? 'text-rose-600 font-medium'
-                              : 'text-amber-700 font-medium'
+                              ? 'text-[#D70015] font-semibold'
+                              : 'text-[#C93400] font-semibold'
                           }
                         >
                           {item.kategori === 'lunas'
@@ -551,7 +543,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-mono-tabular font-semibold text-slate-900">
+                      <p className="text-sm font-mono-tabular font-bold text-[#1C1C1E]">
                         {formatRupiah(
                           item.kategori === 'lunas' ? item.cicilan.jumlahDibayar : item.sisaTagihan
                         )}
@@ -560,7 +552,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onCatatBayar(item)}
-                          className="text-xs font-medium text-indigo-600 hover:text-indigo-700 mt-0.5"
+                          className="text-xs font-semibold text-[#0062D6] hover:text-[#0040DD] mt-0.5"
                         >
                           Catat Bayar
                         </button>
@@ -569,7 +561,7 @@ export const ReminderView: React.FC<ReminderViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenReceipt(item)}
-                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 mt-0.5"
+                            className="text-xs font-semibold text-[#1B7A37] hover:underline mt-0.5"
                           >
                             Cetak Kwitansi
                           </button>

@@ -680,9 +680,9 @@ export function hitungDashboardMetrics(
   }
 
   const statusPinjamanDonut = [
-    { name: 'Lancar', value: countLancar, color: '#4f46e5' },
-    { name: 'Menunggak', value: countMenunggak, color: '#dc2626' },
-    { name: 'Lunas', value: countLunas, color: '#059669' },
+    { name: 'Lancar', value: countLancar, color: '#007AFF' },
+    { name: 'Menunggak', value: countMenunggak, color: '#FF3B30' },
+    { name: 'Lunas', value: countLunas, color: '#34C759' },
   ].filter((d) => d.value > 0);
 
   return {

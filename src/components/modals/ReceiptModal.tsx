@@ -279,18 +279,18 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px] no-print"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/35 backdrop-blur-md no-print"
         role="dialog"
         aria-modal="true"
         aria-labelledby="receipt-modal-title"
       >
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-emerald-50/60">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <Printer className="w-3.5 h-3.5" />
+        <div className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] bg-gradient-to-r from-[#34C759]/[0.08] to-transparent">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#34C759] to-[#00C7BE] text-white flex items-center justify-center shadow-xs">
+                <Printer className="w-4 h-4" />
               </span>
-              <h3 id="receipt-modal-title" className="text-base font-semibold text-slate-900">
+              <h3 id="receipt-modal-title" className="text-base font-bold text-[#1C1C1E]">
                 Kwitansi Digital Pembayaran
               </h3>
             </div>
@@ -298,7 +298,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Tutup kwitansi"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white transition-colors"
+              className="w-8 h-8 rounded-full bg-black/[0.06] text-[#3A3A3C] hover:bg-black/[0.1] flex items-center justify-center ios-btn-press"
             >
               <X className="w-4 h-4" />
             </button>
@@ -386,18 +386,18 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               )}
 
               {uploadError && (
-                <p className="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                <p className="text-xs font-medium text-[#D70015] bg-[#FF3B30]/10 rounded-[12px] px-3 py-2">
                   {uploadError}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="p-3.5 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/20 transition-colors ios-btn-press"
             >
               <Printer className="w-3.5 h-3.5" />
               Cetak / PDF
@@ -405,10 +405,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#1C1C1E] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#1B7A37]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -418,7 +418,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-[#1B7A37] rounded-full hover:bg-[#15652C] transition-colors ios-btn-press"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               Kirim Struk WA

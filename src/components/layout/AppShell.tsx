@@ -56,14 +56,64 @@ const NAV_ITEMS: Array<{
   label: string;
   shortLabel: string;
   icon: React.FC<{ className?: string }>;
-  iconColor: string;
+  squircle: string;
+  activeText: string;
+  activeBg: string;
 }> = [
-  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Beranda', icon: LayoutDashboard, iconColor: 'text-sky-400' },
-  { id: 'reminder', label: 'Reminder & Kalender', shortLabel: 'Reminder', icon: CalendarClock, iconColor: 'text-amber-400' },
-  { id: 'debitur', label: 'Data Debitur (CRM)', shortLabel: 'Debitur', icon: Users, iconColor: 'text-violet-400' },
-  { id: 'pinjaman', label: 'Pinjaman & Kalkulator', shortLabel: 'Pinjaman', icon: Calculator, iconColor: 'text-indigo-400' },
-  { id: 'kas', label: 'Kas & Modal Bisnis', shortLabel: 'Kas', icon: Wallet, iconColor: 'text-emerald-400' },
-  { id: 'laporan', label: 'Laporan & Pengaturan', shortLabel: 'Pengaturan', icon: Settings, iconColor: 'text-cyan-400' },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    shortLabel: 'Beranda',
+    icon: LayoutDashboard,
+    squircle: 'bg-gradient-to-br from-[#0A84FF] to-[#5AC8FA] shadow-[#007AFF]/25',
+    activeText: 'text-[#0062D6]',
+    activeBg: 'bg-[#007AFF]/10',
+  },
+  {
+    id: 'reminder',
+    label: 'Reminder & Kalender',
+    shortLabel: 'Reminder',
+    icon: CalendarClock,
+    squircle: 'bg-gradient-to-br from-[#FF9500] to-[#FF3B30] shadow-[#FF3B30]/25',
+    activeText: 'text-[#C93400]',
+    activeBg: 'bg-[#FF9500]/12',
+  },
+  {
+    id: 'debitur',
+    label: 'Data Debitur (CRM)',
+    shortLabel: 'Debitur',
+    icon: Users,
+    squircle: 'bg-gradient-to-br from-[#AF52DE] to-[#5856D6] shadow-[#AF52DE]/25',
+    activeText: 'text-[#7A32A8]',
+    activeBg: 'bg-[#AF52DE]/11',
+  },
+  {
+    id: 'pinjaman',
+    label: 'Pinjaman & Kalkulator',
+    shortLabel: 'Pinjaman',
+    icon: Calculator,
+    squircle: 'bg-gradient-to-br from-[#5856D6] to-[#007AFF] shadow-[#5856D6]/25',
+    activeText: 'text-[#3634A3]',
+    activeBg: 'bg-[#5856D6]/11',
+  },
+  {
+    id: 'kas',
+    label: 'Kas & Modal Bisnis',
+    shortLabel: 'Kas',
+    icon: Wallet,
+    squircle: 'bg-gradient-to-br from-[#34C759] to-[#00C7BE] shadow-[#34C759]/25',
+    activeText: 'text-[#1B7A37]',
+    activeBg: 'bg-[#34C759]/12',
+  },
+  {
+    id: 'laporan',
+    label: 'Laporan & Pengaturan',
+    shortLabel: 'Pengaturan',
+    icon: Settings,
+    squircle: 'bg-gradient-to-br from-[#30B0C7] to-[#007AFF] shadow-[#30B0C7]/25',
+    activeText: 'text-[#0071A4]',
+    activeBg: 'bg-[#30B0C7]/12',
+  },
 ];
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -91,6 +141,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const notifContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeTab]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -150,7 +204,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     if (syncStatus === 'synced') {
       return (
         <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#34C759]/14 text-[#1B7A37] text-xs font-semibold whitespace-nowrap shrink-0"
           title="Data tersinkron dengan Cloudflare D1"
         >
           <Cloud className="w-3.5 h-3.5" />
@@ -161,7 +215,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     if (syncStatus === 'syncing') {
       return (
         <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#007AFF]/12 text-[#0062D6] text-xs font-semibold whitespace-nowrap shrink-0"
           title="Sedang menyinkronkan data ke cloud"
         >
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -172,7 +226,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     if (syncStatus === 'error') {
       return (
         <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FF3B30]/12 text-[#D70015] text-xs font-semibold whitespace-nowrap shrink-0"
           title="Gagal sinkronisasi ke Cloudflare D1"
         >
           <CloudOff className="w-3.5 h-3.5" />
@@ -182,7 +236,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     }
     return (
       <div
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium whitespace-nowrap shrink-0"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/[0.06] text-[#48484A] text-xs font-semibold whitespace-nowrap shrink-0"
         title="Penyimpanan lokal browser aktif"
       >
         <CloudOff className="w-3.5 h-3.5" />
@@ -192,19 +246,21 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-clip">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 z-30">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
+    <div className="min-h-screen ios-canvas text-[#1C1C1E] flex flex-col lg:flex-row overflow-x-clip">
+      {/* Desktop iPadOS Frosted Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 ios-glass-sidebar border-r border-black/[0.07] z-30">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-black/[0.06]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo size="sm" alt={`Logo ${pengaturan.namaUsaha}`} />
-            <span className="text-base font-bold tracking-tight text-white truncate">
-              {pengaturan.namaUsaha}
-            </span>
+            <BrandLogo size="sm" alt={`Logo ${pengaturan.namaUsaha}`} className="ring-black/10 shadow-sm" />
+            <div className="min-w-0">
+              <span className="block text-[15px] font-bold tracking-tight text-[#1C1C1E] truncate">
+                {pengaturan.namaUsaha}
+              </span>
+            </div>
           </div>
         </div>
 
-        <nav aria-label="Menu Utama" className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+        <nav aria-label="Menu Utama" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -213,22 +269,24 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
+                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[14px] text-[13.5px] ios-btn-press text-left ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-white text-[#1C1C1E] font-semibold shadow-[0_2px_10px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.04)]'
+                    : 'text-[#3A3A3C] font-medium hover:bg-black/[0.045] hover:text-[#1C1C1E]'
                 }`}
               >
-                <span className="flex items-center gap-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : item.iconColor}`} />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {item.id === 'reminder' && criticalCicilan.length > 0 && (
+                <span className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[11px] font-mono-tabular font-bold shrink-0 ${
-                      active ? 'bg-white/20 text-white' : 'bg-rose-500/20 text-rose-300'
+                    className={`w-7 h-7 rounded-[8px] flex items-center justify-center text-white shrink-0 shadow-sm ${item.squircle} ${
+                      active ? 'scale-[1.03]' : 'opacity-90'
                     }`}
                   >
+                    <Icon className="w-3.5 h-3.5 stroke-[2.25]" />
+                  </span>
+                  <span className={`truncate ${active ? item.activeText : ''}`}>{item.label}</span>
+                </span>
+                {item.id === 'reminder' && criticalCicilan.length > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#FF3B30] text-white text-[11px] font-mono-tabular font-bold flex items-center justify-center shrink-0 shadow-xs">
                     {criticalCicilan.length}
                   </span>
                 )}
@@ -238,15 +296,15 @@ export const AppShell: React.FC<AppShellProps> = ({
         </nav>
 
         {(!isPwaInstalled || pengaturan.pinAktif) && (
-          <div className="p-3 border-t border-slate-800 space-y-2">
+          <div className="p-3 border-t border-black/[0.06] space-y-2">
             <PWAInstallButton variant="sidebar" />
             {pengaturan.pinAktif && (
               <button
                 type="button"
                 onClick={onLockApp}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-[#1C1C1E] bg-black/[0.05] hover:bg-black/[0.09] rounded-[12px] ios-btn-press"
               >
-                <Lock className="w-3.5 h-3.5 text-amber-400" />
+                <Lock className="w-3.5 h-3.5 text-[#C93400]" />
                 Kunci Aplikasi
               </button>
             )}
@@ -254,29 +312,36 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Frosted Drawer */}
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/50"
+            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <div className="relative w-72 max-w-[80vw] bg-slate-900 text-slate-200 h-full border-r border-slate-800 flex flex-col z-10">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
-              <div className="flex items-center gap-2 min-w-0">
-                <BrandLogo size="xs" alt={`Logo ${pengaturan.namaUsaha}`} />
-                <span className="font-bold text-white truncate">{pengaturan.namaUsaha}</span>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu navigasi"
+            className="relative w-72 max-w-[82vw] ios-glass-popover h-full flex flex-col z-10 rounded-r-[28px] overflow-hidden"
+          >
+            <div className="h-14 px-4 flex items-center justify-between border-b border-black/[0.06]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BrandLogo size="xs" alt={`Logo ${pengaturan.namaUsaha}`} className="ring-black/10" />
+                <span className="font-bold text-[#1C1C1E] tracking-tight truncate">
+                  {pengaturan.namaUsaha}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
                 aria-label="Tutup menu"
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="w-8 h-8 rounded-full bg-black/[0.06] text-[#3A3A3C] hover:bg-black/[0.1] flex items-center justify-center ios-btn-press"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+            <nav aria-label="Menu Navigasi Mobile" className="flex-1 p-3 space-y-1 overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -288,18 +353,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                       onSelectTab(item.id);
                       setMobileDrawerOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-[14px] text-sm ios-btn-press ${
                       active
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                        ? `${item.activeBg} ${item.activeText} font-semibold`
+                        : 'text-[#3A3A3C] font-medium hover:bg-black/[0.045]'
                     }`}
                   >
-                    <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${active ? 'text-white' : item.iconColor}`} />
-                      {item.label}
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-[8px] flex items-center justify-center text-white shrink-0 shadow-sm ${item.squircle}`}
+                      >
+                        <Icon className="w-3.5 h-3.5 stroke-[2.25]" />
+                      </span>
+                      <span className="truncate">{item.label}</span>
                     </span>
                     {item.id === 'reminder' && criticalCicilan.length > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-mono-tabular font-semibold">
+                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#FF3B30] text-white text-xs font-mono-tabular font-bold flex items-center justify-center">
                         {criticalCicilan.length}
                       </span>
                     )}
@@ -308,7 +377,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               })}
             </nav>
             {(!isPwaInstalled || pengaturan.pinAktif) && (
-              <div className="p-3 border-t border-slate-800 space-y-2">
+              <div className="p-3 border-t border-black/[0.06] space-y-2">
                 <PWAInstallButton
                   variant="drawer"
                   onAfterAction={() => setMobileDrawerOpen(false)}
@@ -320,9 +389,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setMobileDrawerOpen(false);
                       onLockApp();
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-[#1C1C1E] bg-black/[0.05] hover:bg-black/[0.09] rounded-[12px] ios-btn-press"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <Lock className="w-3.5 h-3.5 text-[#C93400]" />
                     Kunci Aplikasi
                   </button>
                 )}
@@ -333,28 +402,28 @@ export const AppShell: React.FC<AppShellProps> = ({
       )}
 
       {/* Main Content Column */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 pb-16 lg:pb-0">
-        {/* Top Header */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 pb-[72px] lg:pb-0">
+        {/* Top Frosted Header (56px mobile, 64px desktop) */}
+        <header className="sticky top-0 z-20 h-14 lg:h-16 ios-glass-header border-b border-black/[0.06] px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
           <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0 max-w-xl">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden p-2 -ml-1.5 sm:-ml-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0"
+              className="lg:hidden w-9 h-9 -ml-1 rounded-full text-[#1C1C1E] hover:bg-black/[0.06] flex items-center justify-center shrink-0 ios-btn-press"
             >
               <Menu className="w-5 h-5" />
             </button>
             <BrandLogo
               size="xs"
               alt={`Logo ${pengaturan.namaUsaha}`}
-              className="lg:hidden ring-slate-200"
+              className="lg:hidden ring-black/10"
             />
 
-            {/* Global Search */}
+            {/* Global Search (iOS pill search field) */}
             <div ref={searchContainerRef} className="sm:relative flex-1 min-w-0">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#8E8E93] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   aria-label="Cari nama debitur atau ID pinjaman"
@@ -365,21 +434,21 @@ export const AppShell: React.FC<AppShellProps> = ({
                     setSearchFocused(true);
                   }}
                   placeholder="Cari debitur / ID..."
-                  className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#767680]/[0.11] border border-transparent rounded-full text-[#1C1C1E] placeholder:text-[#8E8E93] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15 focus:border-[#007AFF] transition-all"
                 />
               </div>
 
               {searchFocused && searchQuery.trim().length > 0 && (
-                <div className="absolute left-3 right-3 sm:left-0 sm:right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-40 max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <div className="absolute left-3 right-3 sm:left-0 sm:right-0 top-full mt-2 ios-glass-popover rounded-[20px] z-40 max-h-80 overflow-y-auto divide-y divide-black/[0.06]">
                   {!hasSearchResults ? (
-                    <div className="p-4 text-xs text-slate-500 text-center">
+                    <div className="p-4 text-xs text-[#636366] text-center">
                       Tidak ada debitur atau pinjaman untuk "{searchQuery}".
                     </div>
                   ) : (
                     <>
                       {searchResults.debitur.length > 0 && (
                         <div className="p-2">
-                          <div className="px-2 py-1 text-[11px] font-semibold text-slate-400">
+                          <div className="px-2.5 py-1 text-[11px] font-semibold text-[#8E8E93]">
                             Debitur
                           </div>
                           {searchResults.debitur.map((d) => (
@@ -391,15 +460,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 setSearchQuery('');
                                 onOpenDebiturDetail(d.id);
                               }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-[12px] hover:bg-black/[0.045] transition-colors"
                             >
                               <div className="min-w-0">
-                                <div className="text-sm font-medium text-slate-900 truncate">{d.nama}</div>
-                                <div className="text-xs text-slate-500 truncate">
+                                <div className="text-sm font-semibold text-[#1C1C1E] truncate">{d.nama}</div>
+                                <div className="text-xs text-[#636366] truncate">
                                   {d.noWa} · {d.pekerjaan}
                                 </div>
                               </div>
-                              <span className="text-xs font-mono-tabular text-slate-400 shrink-0">
+                              <span className="text-xs font-mono-tabular text-[#8E8E93] shrink-0">
                                 {d.id}
                               </span>
                             </button>
@@ -408,7 +477,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       )}
                       {searchResults.pinjaman.length > 0 && (
                         <div className="p-2">
-                          <div className="px-2 py-1 text-[11px] font-semibold text-slate-400">
+                          <div className="px-2.5 py-1 text-[11px] font-semibold text-[#8E8E93]">
                             Pinjaman
                           </div>
                           {searchResults.pinjaman.map(({ pinjaman, debitur }) => (
@@ -420,18 +489,18 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 setSearchQuery('');
                                 onOpenPinjamanDetail(pinjaman.id);
                               }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-slate-50 transition-colors"
+                              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-[12px] hover:bg-black/[0.045] transition-colors"
                             >
                               <div className="min-w-0">
-                                <div className="text-sm font-medium text-slate-900 truncate">
+                                <div className="text-sm font-semibold text-[#1C1C1E] truncate">
                                   <span className="font-mono-tabular">{pinjaman.id}</span> ·{' '}
                                   {debitur?.nama ?? 'Debitur'}
                                 </div>
-                                <div className="text-xs text-slate-500 truncate">
+                                <div className="text-xs text-[#636366] truncate">
                                   Pokok {formatRupiah(pinjaman.pokok)} · {formatTanggalID(pinjaman.tanggalPinjam)}
                                 </div>
                               </div>
-                              <span className="text-xs font-medium text-indigo-600 shrink-0 capitalize">
+                              <span className="text-xs font-semibold text-[#0062D6] shrink-0 capitalize">
                                 {pinjaman.status}
                               </span>
                             </button>
@@ -456,13 +525,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => setNotifOpen((prev) => !prev)}
                 aria-label={`Notifikasi tagihan kritis (${criticalCicilan.length})`}
                 aria-expanded={notifOpen}
-                className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                className="relative w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#1C1C1E] shadow-[0_1px_4px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)] flex items-center justify-center ios-btn-press"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-[18px] h-[18px]" />
                 {criticalCicilan.length > 0 && (
                   <span
                     data-testid="notif-badge"
-                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold font-mono-tabular flex items-center justify-center"
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF3B30] text-white text-[10px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-[#F2F2F7]"
                   >
                     {criticalCicilan.length}
                   </span>
@@ -470,13 +539,13 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-full mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <div className="absolute right-0 top-full mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 ios-glass-popover rounded-[22px] z-40 overflow-hidden">
+                  <div className="px-4 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-bold text-[#1C1C1E]">
                         Tagihan Kritis ({criticalCicilan.length})
                       </h3>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#636366]">
                         Menunggak, Hari Ini, dan H-1 s/d H-3
                       </p>
                     </div>
@@ -486,16 +555,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setNotifOpen(false);
                         onSelectTab('reminder');
                       }}
-                      className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                      className="text-xs font-semibold text-[#0062D6] hover:text-[#0040DD]"
                     >
                       Lihat Semua
                     </button>
                   </div>
 
-                  <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
+                  <div className="max-h-96 overflow-y-auto divide-y divide-black/[0.06]">
                     {criticalCicilan.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-500">
-                        <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+                      <div className="p-6 text-center text-xs text-[#636366]">
+                        <CheckCircle2 className="w-8 h-8 text-[#34C759] mx-auto mb-2" />
                         Tidak ada tagihan kritis saat ini.
                       </div>
                     ) : (
@@ -505,21 +574,21 @@ export const AppShell: React.FC<AppShellProps> = ({
                           buatPesanWaTagihan(item, pengaturan)
                         );
                         return (
-                          <div key={item.cicilan.id} className="p-3.5 hover:bg-slate-50/60">
+                          <div key={item.cicilan.id} className="p-3.5 hover:bg-black/[0.025] transition-colors">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900 truncate">
+                                <p className="text-sm font-semibold text-[#1C1C1E] truncate">
                                   {item.debitur?.nama ?? 'Debitur'}
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">
+                                <p className="text-xs text-[#636366] mt-0.5">
                                   {item.pinjaman.id} · Ke-{item.cicilan.cicilanKe}/{item.pinjaman.jumlahTenor} ·{' '}
                                   <span
                                     className={
                                       item.kategori === 'menunggak'
-                                        ? 'text-rose-600 font-semibold'
+                                        ? 'text-[#D70015] font-semibold'
                                         : item.kategori === 'hari_ini'
-                                        ? 'text-amber-700 font-semibold'
-                                        : 'text-slate-700'
+                                        ? 'text-[#C93400] font-semibold'
+                                        : 'text-[#3A3A3C]'
                                     }
                                   >
                                     {item.kategori === 'menunggak'
@@ -531,11 +600,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 </p>
                               </div>
                               <div className="text-right shrink-0">
-                                <p className="text-sm font-bold font-mono-tabular text-slate-900">
+                                <p className="text-sm font-bold font-mono-tabular text-[#1C1C1E]">
                                   {formatRupiah(item.sisaTagihan)}
                                 </p>
                                 {item.dendaBerjalan > 0 && (
-                                  <p className="text-[11px] font-mono-tabular text-rose-600">
+                                  <p className="text-[11px] font-mono-tabular text-[#D70015] font-medium">
                                     +Denda {formatRupiah(item.dendaBerjalan)}
                                   </p>
                                 )}
@@ -548,7 +617,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => onTagihWa(item.cicilan.id)}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-[#1B7A37] bg-[#34C759]/14 rounded-[12px] hover:bg-[#34C759]/22 ios-btn-press"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 Tagih WA
@@ -559,7 +628,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                                   setNotifOpen(false);
                                   onCatatBayar(item);
                                 }}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-white bg-[#0062D6] rounded-[12px] hover:bg-[#0051B3] shadow-xs ios-btn-press"
                               >
                                 <CreditCard className="w-3.5 h-3.5" />
                                 Catat Bayar
@@ -578,15 +647,15 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {/* Global Toast Banner */}
         {toastMessage && (
-          <div className="px-4 lg:px-6 pt-4">
+          <div className="px-3 sm:px-4 lg:px-6 pt-3">
             <div
               role="status"
-              className={`flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border text-sm ${
+              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-[16px] text-sm font-medium shadow-sm ${
                 toastMessage.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  ? 'bg-[#34C759]/15 text-[#145A28] ring-1 ring-[#34C759]/25'
                   : toastMessage.type === 'error'
-                  ? 'bg-rose-50 border-rose-200 text-rose-800'
-                  : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                  ? 'bg-[#FF3B30]/14 text-[#9F0010] ring-1 ring-[#FF3B30]/25'
+                  : 'bg-[#007AFF]/14 text-[#004099] ring-1 ring-[#007AFF]/25'
               }`}
             >
               <span>{toastMessage.text}</span>
@@ -594,7 +663,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={onDismissToast}
                 aria-label="Tutup pemberitahuan"
-                className="p-1 rounded hover:bg-black/5"
+                className="p-1 rounded-full hover:bg-black/8"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -608,10 +677,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
-      {/* Mobile Bottom Nav (compact <= 56px) */}
+      {/* Mobile Frosted iOS Tab Bar (60px -> total sticky 56+60=116px <= 15% of 844px) */}
       <nav
         aria-label="Navigasi Bawah"
-        className="lg:hidden fixed bottom-0 inset-x-0 h-14 bg-white border-t border-slate-200 z-30 grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 inset-x-0 min-h-[60px] pb-[env(safe-area-inset-bottom)] ios-glass-tabbar border-t border-black/[0.08] z-30 grid grid-cols-5"
       >
         {NAV_ITEMS.slice(0, 5).map((item) => {
           const Icon = item.icon;
@@ -621,14 +690,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active ? 'text-indigo-600' : 'text-slate-500'
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10.5px] ios-btn-press ${
+                active ? `${item.activeText} font-semibold` : 'text-[#636366] font-medium'
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span className="truncate max-w-full px-1">{item.shortLabel}</span>
+              <span
+                className={`w-10 h-7 rounded-full flex items-center justify-center transition-colors ${
+                  active ? item.activeBg : ''
+                }`}
+              >
+                <Icon className={`w-[18px] h-[18px] ${active ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
+              </span>
+              <span className="truncate max-w-full px-1 leading-tight">{item.shortLabel}</span>
               {item.id === 'reminder' && criticalCicilan.length > 0 && (
-                <span className="absolute top-1.5 right-3 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF3B30] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
                   {criticalCicilan.length}
                 </span>
               )}

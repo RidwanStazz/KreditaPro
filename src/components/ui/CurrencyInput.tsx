@@ -31,12 +31,12 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium text-slate-700 mb-1.5">
+      <label htmlFor={id} className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
         {label}
-        {required && <span className="text-rose-600 ml-0.5">*</span>}
+        {required && <span className="text-[#D70015] ml-0.5">*</span>}
       </label>
       <div className="relative flex items-center">
-        <span className="absolute left-3 text-xs font-semibold text-slate-400 select-none pointer-events-none">
+        <span className="absolute left-3.5 text-xs font-semibold text-[#8E8E93] select-none pointer-events-none">
           Rp
         </span>
         <input
@@ -48,10 +48,10 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
           placeholder={placeholder}
           required={required}
           disabled={disabled}
-          className="w-full pl-9 pr-3 py-2 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
+          className="w-full pl-9 pr-3.5 py-2.5 text-sm font-mono-tabular ios-input placeholder:text-[#8E8E93] disabled:opacity-60"
         />
       </div>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-[#636366]">{hint}</p>}
     </div>
   );
 };

@@ -26,7 +26,7 @@ export default defineConfig(() => {
           description:
             'Aplikasi manajemen bisnis hutang piutang dengan kalkulator amortisasi, pengingat jatuh tempo WhatsApp, kontrak pinjaman PDF, buku kas, dan sinkronisasi Cloudflare D1.',
           lang: 'id',
-          theme_color: '#312e81',
+          theme_color: '#f2f2f7',
           background_color: '#312e81',
           display: 'standalone',
           orientation: 'portrait-primary',

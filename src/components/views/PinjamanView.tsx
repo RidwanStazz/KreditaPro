@@ -454,29 +454,29 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectPinjaman(null)}
-              className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"
+              className="w-9 h-9 rounded-full bg-white/90 text-[#1C1C1E] shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:bg-white flex items-center justify-center shrink-0 ios-btn-press"
               aria-label="Kembali ke daftar pinjaman"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 break-words">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C1C1E] break-words">
                   <span className="font-mono-tabular">{pinjaman.id}</span> · {debitur?.nama ?? 'Debitur'}
                 </h1>
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase shrink-0 ${
+                  className={`text-xs font-bold uppercase shrink-0 ${
                     pinjaman.status === 'lunas'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      ? 'text-[#1B7A37]'
                       : pinjaman.status === 'macet'
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                      : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                      ? 'text-[#D70015]'
+                      : 'text-[#0062D6]'
                   }`}
                 >
                   {pinjaman.status}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 break-words">
+              <p className="text-xs text-[#636366] mt-0.5 break-words">
                 Cair {formatTanggalID(pinjaman.tanggalPinjam)} ·{' '}
                 {formatSkemaTenorLabel(
                   pinjaman,
@@ -497,7 +497,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenLoanContract(pinjaman.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1C1C1E] bg-white/90 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:bg-white ios-btn-press"
             >
               <FileText className="w-3.5 h-3.5" />
               Kontrak Pinjaman
@@ -506,7 +506,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenLoanReceipt(pinjaman.id)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B7A37] rounded-full hover:bg-[#145E2A] shadow-xs ios-btn-press"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Cetak Kwitansi Lunas
@@ -516,7 +516,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenPaymentModal(firstUnpaid, 'pelunasan')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/18 ios-btn-press"
               >
                 <FastForward className="w-3.5 h-3.5" />
                 Pelunasan Dipercepat
@@ -525,7 +525,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmDeleteId(pinjaman.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#D70015] bg-[#FF3B30]/12 rounded-full hover:bg-[#FF3B30]/20 transition-colors ios-btn-press"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Hapus Pinjaman
@@ -535,78 +535,78 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="min-w-0 bg-gradient-to-br from-sky-50/90 to-white border border-sky-200/80 rounded-xl p-3 sm:p-4">
+          <div className="min-w-0 ios-wallet-sheen bg-gradient-to-br from-[#0068E1] to-[#0051B3] text-white rounded-[20px] p-3.5 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between gap-1.5">
-              <p className="text-[11px] sm:text-xs font-semibold text-sky-900 leading-tight">Pokok Pinjaman</p>
-              <span className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-white/90 leading-tight">Pokok Pinjaman</p>
+              <span className="w-7 h-7 rounded-[9px] bg-white/18 text-white flex items-center justify-center shrink-0">
                 <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </span>
             </div>
-            <p className="text-sm sm:text-lg font-bold font-mono-tabular text-slate-900 mt-1.5 break-words">
+            <p className="text-sm sm:text-lg font-extrabold font-mono-tabular text-white mt-1.5 break-words">
               {formatRupiah(pinjaman.pokok)}
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">
+            <p className="text-[11px] sm:text-xs text-white/85 mt-1 break-words">
               Admin {formatRupiah(pinjaman.biayaAdmin)} ({pinjaman.biayaAdminTipe === 'tambah_tagihan' ? 'Tambah Tagihan' : 'Potong Cair'})
             </p>
           </div>
-          <div className="min-w-0 bg-gradient-to-br from-violet-50/90 to-white border border-violet-200/80 rounded-xl p-3 sm:p-4">
+          <div className="min-w-0 ios-wallet-sheen bg-gradient-to-br from-[#5856D6] to-[#7E22CE] text-white rounded-[20px] p-3.5 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between gap-1.5">
-              <p className="text-[11px] sm:text-xs font-semibold text-violet-900 leading-tight">Bunga & Denda</p>
-              <span className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-white/90 leading-tight">Bunga & Denda</p>
+              <span className="w-7 h-7 rounded-[9px] bg-white/18 text-white flex items-center justify-center shrink-0">
                 <Percent className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </span>
             </div>
-            <p className="text-sm sm:text-lg font-bold font-mono-tabular text-slate-900 mt-1.5 break-words">
+            <p className="text-sm sm:text-lg font-extrabold font-mono-tabular text-white mt-1.5 break-words">
               {pinjaman.metodeBunga === 'nominal_rp'
                 ? `${formatRupiah(pinjaman.nilaiBunga)} / tenor`
                 : `${pinjaman.nilaiBunga}% (${pinjaman.metodeBunga === 'flat_persen' ? 'Flat' : 'Menurun'})`}
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">
+            <p className="text-[11px] sm:text-xs text-white/85 mt-1 break-words">
               Denda {pinjaman.dendaTipe === 'nominal' ? formatRupiah(pinjaman.dendaNilai) : `${pinjaman.dendaNilai}%`}/hari (Grace {pinjaman.gracePeriod}h)
             </p>
           </div>
-          <div className="min-w-0 bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-200/80 rounded-xl p-3 sm:p-4">
+          <div className="min-w-0 ios-wallet-sheen bg-gradient-to-br from-[#1B7A37] to-[#0F766E] text-white rounded-[20px] p-3.5 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between gap-1.5">
-              <p className="text-[11px] sm:text-xs font-semibold text-emerald-900 leading-tight">Sudah Dibayar</p>
-              <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-white/90 leading-tight">Sudah Dibayar</p>
+              <span className="w-7 h-7 rounded-[9px] bg-white/18 text-white flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </span>
             </div>
-            <p className="text-sm sm:text-lg font-bold font-mono-tabular text-emerald-700 mt-1.5 break-words">
+            <p className="text-sm sm:text-lg font-extrabold font-mono-tabular text-white mt-1.5 break-words">
               {formatRupiah(totalDibayar)}
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 mt-1">Akumulasi angsuran masuk</p>
+            <p className="text-[11px] sm:text-xs text-white/85 mt-1">Akumulasi angsuran masuk</p>
           </div>
-          <div className="min-w-0 bg-gradient-to-br from-indigo-50/90 to-white border border-indigo-200/80 rounded-xl p-3 sm:p-4">
+          <div className="min-w-0 ios-wallet-sheen bg-gradient-to-br from-[#026AA2] to-[#0E7490] text-white rounded-[20px] p-3.5 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between gap-1.5">
-              <p className="text-[11px] sm:text-xs font-semibold text-indigo-900 leading-tight">Sisa Kewajiban</p>
-              <span className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-white/90 leading-tight">Sisa Kewajiban</p>
+              <span className="w-7 h-7 rounded-[9px] bg-white/18 text-white flex items-center justify-center shrink-0">
                 <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </span>
             </div>
-            <p className="text-sm sm:text-lg font-bold font-mono-tabular text-indigo-700 mt-1.5 break-words">
+            <p className="text-sm sm:text-lg font-extrabold font-mono-tabular text-white mt-1.5 break-words">
               {formatRupiah(totalSisaTagihan)}
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-500 mt-1">Termasuk denda berjalan</p>
+            <p className="text-[11px] sm:text-xs text-white/85 mt-1">Termasuk denda berjalan</p>
           </div>
         </div>
 
         {/* Agunan Info */}
         {pinjaman.agunan && (
-          <div className="bg-gradient-to-r from-amber-50/80 to-white border border-amber-200/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="ios-card-solid p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#FF9500] to-[#FF3B30] text-white shadow-xs flex items-center justify-center shrink-0">
                 <Shield className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-bold text-[#1C1C1E]">
                   Agunan: {pinjaman.agunan.jenis} · Taksiran {formatRupiah(pinjaman.agunan.nilai)}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">{pinjaman.agunan.deskripsi}</p>
+                <p className="text-xs text-[#636366] mt-0.5">{pinjaman.agunan.deskripsi}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="agunan-status-select" className="text-xs text-slate-500">
+              <label htmlFor="agunan-status-select" className="text-xs font-medium text-[#636366]">
                 Status Agunan:
               </label>
               <select
@@ -615,7 +615,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 onChange={(e) =>
                   onUpdateAgunanStatus(pinjaman.id, e.target.value as Agunan['status'])
                 }
-                className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg"
+                className="ios-input px-3 py-1.5 text-xs font-semibold text-[#1C1C1E]"
               >
                 <option value="ditahan">Ditahan</option>
                 <option value="dikembalikan">Dikembalikan</option>
@@ -626,13 +626,13 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
         )}
 
         {/* Installment Ledger */}
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-5 py-4 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900">Jadwal & Riwayat Angsuran</h2>
+        <div className="ios-card-solid overflow-hidden">
+          <div className="px-4 sm:px-5 py-4 border-b border-black/[0.06]">
+            <h2 className="text-base font-bold text-[#1C1C1E] tracking-tight">Jadwal & Riwayat Angsuran</h2>
           </div>
 
           {/* Mobile Installment Cards */}
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="md:hidden divide-y divide-black/[0.06]">
             {cicilan.map((item) => {
               const waUrl = buildWaLink(
                 item.debitur?.noWa ?? '',
@@ -1039,16 +1039,16 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
             <button
               type="button"
               onClick={() => onToggleCreateForm(false)}
-              className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="w-9 h-9 rounded-full bg-white shadow-xs border border-black/[0.06] text-[#1C1C1E] hover:bg-white/80 flex items-center justify-center shrink-0 ios-btn-press"
               aria-label="Kembali ke daftar pinjaman"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-[20px] sm:text-[26px] font-extrabold text-[#1C1C1E]">
                 Pinjaman Baru & Kalkulator Amortisasi
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#636366]">
                 Simulasikan bunga, biaya admin, denda, dan jadwal cicilan secara real-time sebelum pencairan.
               </p>
             </div>
@@ -1060,25 +1060,25 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
           <form
             onSubmit={handleSaveLoan}
             noValidate
-            className="xl:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 min-w-0"
+            className="xl:col-span-5 ios-card-solid p-4 sm:p-5 space-y-4 min-w-0"
           >
-            <h2 className="text-sm font-semibold text-slate-900 pb-2.5 border-b border-slate-100 flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <h2 className="text-sm font-bold text-[#1C1C1E] pb-3 border-b border-black/[0.06] flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#5856D6] to-[#007AFF] text-white shadow-xs flex items-center justify-center">
                 <Calculator className="w-4 h-4" />
               </span>
               Parameter Pinjaman
             </h2>
 
             <div>
-              <label htmlFor="loan-debitur" className="block text-xs font-medium text-slate-700 mb-1.5">
-                Pilih Debitur <span className="text-rose-600">*</span>
+              <label htmlFor="loan-debitur" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
+                Pilih Debitur <span className="text-[#D70015]">*</span>
               </label>
               <select
                 id="loan-debitur"
                 value={debiturId}
                 onChange={(e) => setDebiturId(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                className="ios-input w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="">-- Pilih Debitur --</option>
                 {debiturList.map((d) => (
@@ -1098,8 +1098,8 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 required
               />
               <div>
-                <label htmlFor="loan-tanggal" className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Tanggal Pinjam / Cair <span className="text-rose-600">*</span>
+                <label htmlFor="loan-tanggal" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
+                  Tanggal Pinjam / Cair <span className="text-[#D70015]">*</span>
                 </label>
                 <input
                   id="loan-tanggal"
@@ -1107,21 +1107,21 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                   value={tanggalPinjam}
                   onChange={(e) => handleTanggalPinjamChange(e.target.value)}
                   required
-                  className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="ios-input w-full min-w-0 px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="min-w-0">
-                <label htmlFor="loan-skema" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="loan-skema" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
                   Skema Tenor
                 </label>
                 <select
                   id="loan-skema"
                   value={skemaTenor}
                   onChange={(e) => handleSkemaChange(e.target.value as SkemaTenor)}
-                  className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg"
+                  className="ios-input w-full min-w-0 px-3.5 py-2.5 text-sm"
                 >
                   <option value="bulanan">Bulanan</option>
                   <option value="mingguan">Mingguan</option>
@@ -1131,7 +1131,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                 </select>
               </div>
               <div className="min-w-0">
-                <label htmlFor="loan-tenor" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="loan-tenor" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
                   Jumlah Tenor
                 </label>
                 <input
@@ -1142,7 +1142,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                   disabled={skemaTenor === 'sekali_bayar'}
                   value={skemaTenor === 'sekali_bayar' ? 1 : jumlahTenor}
                   onChange={(e) => handleJumlahTenorChange(Number(e.target.value))}
-                  className="w-full min-w-0 px-3 py-2 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg disabled:bg-slate-50"
+                  className="ios-input w-full min-w-0 px-3.5 py-2.5 text-sm font-mono-tabular disabled:opacity-60"
                 />
               </div>
             </div>
@@ -1445,21 +1445,21 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleCreateForm(false)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+                className="px-4 py-2 text-sm font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] ios-btn-press"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handlePreviewContract}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/18 ios-btn-press"
               >
                 <FileText className="w-4 h-4" />
                 Pratinjau Kontrak
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+                className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-[0_4px_14px_rgba(0,98,214,0.28)] hover:opacity-95 ios-btn-press"
               >
                 Cairkan & Simpan Pinjaman
               </button>
@@ -1469,42 +1469,42 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
           {/* Real-time Amortization Preview */}
           <div className="xl:col-span-7 space-y-4 min-w-0">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-              <div className="min-w-0 bg-gradient-to-br from-indigo-50/90 to-white border border-indigo-200/80 rounded-xl p-3 sm:p-3.5">
-                <p className="text-[11px] sm:text-xs font-medium text-indigo-900">Dana Cair Bersih</p>
-                <p className="text-sm sm:text-base font-bold font-mono-tabular text-indigo-700 mt-1 break-words">
+              <div className="ios-wallet-sheen min-w-0 rounded-[18px] p-3.5 bg-gradient-to-br from-[#0068E1] to-[#0051B3] text-white shadow-sm">
+                <p className="relative z-10 text-[11px] sm:text-xs font-semibold text-white/90">Dana Cair Bersih</p>
+                <p className="relative z-10 text-sm sm:text-base font-bold font-mono-tabular text-white mt-1 break-words">
                   {formatRupiah(simulasi.danaCairBersih)}
                 </p>
               </div>
-              <div className="min-w-0 bg-gradient-to-br from-sky-50/90 to-white border border-sky-200/80 rounded-xl p-3 sm:p-3.5">
-                <p className="text-[11px] sm:text-xs font-medium text-sky-900">Pokok Ditagih</p>
-                <p className="text-sm sm:text-base font-bold font-mono-tabular text-slate-900 mt-1 break-words">
+              <div className="ios-wallet-sheen min-w-0 rounded-[18px] p-3.5 bg-gradient-to-br from-[#026AA2] to-[#0E7490] text-white shadow-sm">
+                <p className="relative z-10 text-[11px] sm:text-xs font-semibold text-white/90">Pokok Ditagih</p>
+                <p className="relative z-10 text-sm sm:text-base font-bold font-mono-tabular text-white mt-1 break-words">
                   {formatRupiah(simulasi.totalPokok)}
                 </p>
               </div>
-              <div className="min-w-0 bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-200/80 rounded-xl p-3 sm:p-3.5">
-                <p className="text-[11px] sm:text-xs font-medium text-emerald-900">Total Bunga</p>
-                <p className="text-sm sm:text-base font-bold font-mono-tabular text-emerald-700 mt-1 break-words">
+              <div className="ios-wallet-sheen min-w-0 rounded-[18px] p-3.5 bg-gradient-to-br from-[#1B7A37] to-[#0F766E] text-white shadow-sm">
+                <p className="relative z-10 text-[11px] sm:text-xs font-semibold text-white/90">Total Bunga</p>
+                <p className="relative z-10 text-sm sm:text-base font-bold font-mono-tabular text-white mt-1 break-words">
                   {formatRupiah(simulasi.totalBunga)}
                 </p>
               </div>
-              <div className="min-w-0 bg-gradient-to-br from-violet-50/90 to-white border border-violet-200/80 rounded-xl p-3 sm:p-3.5">
-                <p className="text-[11px] sm:text-xs font-medium text-violet-900">Total Pengembalian</p>
-                <p className="text-sm sm:text-base font-bold font-mono-tabular text-violet-800 mt-1 break-words">
+              <div className="ios-wallet-sheen min-w-0 rounded-[18px] p-3.5 bg-gradient-to-br from-[#5856D6] to-[#7E22CE] text-white shadow-sm">
+                <p className="relative z-10 text-[11px] sm:text-xs font-semibold text-white/90">Total Pengembalian</p>
+                <p className="relative z-10 text-sm sm:text-base font-bold font-mono-tabular text-white mt-1 break-words">
                   {formatRupiah(simulasi.totalTagihan)}
                 </p>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="px-4 sm:px-5 py-3.5 border-b border-indigo-100 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900">
+            <div className="ios-card-solid overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[#1C1C1E]">
                   Pratinjau Tabel Amortisasi ({simulasi.jadwal.length} Angsuran
                   {totalDurasiSimulasiHari !== null && totalDurasiSimulasiHari >= 0
                     ? ` · ${totalDurasiSimulasiHari} hari`
                     : ''}
                   )
                 </h3>
-                <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-semibold shrink-0">
+                <span className="text-xs font-semibold text-[#0062D6] shrink-0">
                   Simulasi Real-Time
                 </span>
               </div>
@@ -1623,45 +1623,45 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
   // LOAN LIST VIEW
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-[22px] sm:text-[28px] font-extrabold text-[#1C1C1E] tracking-tight leading-tight">
             Pinjaman & Kalkulator Amortisasi
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#636366] mt-1">
             Kelola kontrak pinjaman aktif, agunan, jadwal cicilan, dan pencairan dana baru.
           </p>
         </div>
         <button
           type="button"
           onClick={() => onToggleCreateForm(true)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-[0_4px_14px_rgba(0,98,214,0.3)] hover:opacity-95 whitespace-nowrap shrink-0 ios-btn-press"
         >
           <Plus className="w-4 h-4" />
           Buat Pinjaman & Kalkulator
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="grid grid-cols-4 sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-slate-200/80 rounded-lg w-full sm:w-auto">
+      {/* iOS Segmented Filter Tabs */}
+      <div className="ios-segmented grid grid-cols-4 sm:inline-flex items-center gap-1 w-full sm:w-auto">
         {(['semua', 'aktif', 'lunas', 'macet'] as const).map((st) => {
-          const activeClass =
+          const activeColor =
             st === 'aktif'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'text-[#0062D6]'
               : st === 'lunas'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'text-[#1B7A37]'
               : st === 'macet'
-              ? 'bg-rose-600 text-white shadow-sm'
-              : 'bg-slate-900 text-white shadow-sm';
+              ? 'text-[#D70015]'
+              : 'text-[#1C1C1E]';
           return (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-2 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize text-center truncate ${
+              className={`px-3 sm:px-4 py-2 text-xs font-semibold transition-all capitalize text-center truncate ${
                 statusFilter === st
-                  ? activeClass
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  ? `ios-segmented-active ${activeColor}`
+                  : 'text-[#48484A] hover:text-[#1C1C1E] rounded-[10px]'
               }`}
             >
               {st}
@@ -1670,15 +1670,15 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
         })}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="ios-card-solid overflow-hidden">
         {filteredLoans.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-[#636366]">
             Belum ada data pinjaman pada status ini.
           </div>
         ) : (
           <>
           {/* Mobile Loan Cards */}
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="md:hidden divide-y divide-black/[0.06]">
             {filteredLoans.map((p) => {
               const deb = debiturMap.get(p.debiturId);
               return (
@@ -1689,18 +1689,18 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                       onClick={() => onSelectPinjaman(p.id)}
                       className="text-left group min-w-0"
                     >
-                      <div className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 truncate">
+                      <div className="text-sm font-bold text-[#1C1C1E] group-hover:text-[#0062D6] truncate">
                         {deb?.nama ?? 'Debitur'}
                       </div>
-                      <div className="text-xs font-mono-tabular text-slate-500 mt-0.5">{p.id}</div>
+                      <div className="text-xs font-mono-tabular text-[#636366] mt-0.5">{p.id}</div>
                     </button>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold shrink-0 ${
+                      className={`text-xs font-semibold shrink-0 ${
                         p.status === 'lunas'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          ? 'text-[#1B7A37]'
                           : p.status === 'macet'
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                          : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'text-[#D70015]'
+                          : 'text-[#0062D6]'
                       }`}
                     >
                       {p.status === 'lunas'
@@ -1711,22 +1711,22 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 p-3 rounded-[14px] bg-[#F2F2F7]/80 text-xs">
                     <div className="min-w-0">
-                      <span className="text-slate-500 block">Pokok Pinjaman</span>
-                      <span className="text-sm font-mono-tabular font-bold text-slate-900">
+                      <span className="text-[#636366] block">Pokok Pinjaman</span>
+                      <span className="text-sm font-mono-tabular font-bold text-[#1C1C1E]">
                         {formatRupiah(p.pokok)}
                       </span>
                     </div>
                     <div className="text-right min-w-0">
-                      <span className="text-slate-500 block">Tanggal Pinjam</span>
-                      <span className="font-medium text-slate-800">
+                      <span className="text-[#636366] block">Tanggal Pinjam</span>
+                      <span className="font-semibold text-[#1C1C1E]">
                         {formatTanggalID(p.tanggalPinjam)}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-slate-500 block">Skema & Bunga</span>
-                      <span className="text-slate-700 font-medium break-words">
+                      <span className="text-[#636366] block">Skema & Bunga</span>
+                      <span className="text-[#1C1C1E] font-medium break-words">
                         {formatSkemaTenorLabel(p, dueDateByLoanMap.get(p.id))} ·{' '}
                         {p.metodeBunga === 'nominal_rp'
                           ? formatRupiah(p.nilaiBunga)
@@ -1734,13 +1734,13 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                       </span>
                     </div>
                     <div className="text-right min-w-0">
-                      <span className="text-slate-500 block">Agunan</span>
+                      <span className="text-[#636366] block">Agunan</span>
                       {p.agunan ? (
-                        <span className="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium max-w-full truncate">
+                        <span className="text-[#C93400] text-[11px] font-semibold block truncate">
                           {p.agunan.jenis} ({p.agunan.status})
                         </span>
                       ) : (
-                        <span className="text-slate-400">Tanpa Agunan</span>
+                        <span className="text-[#8E8E93]">Tanpa Agunan</span>
                       )}
                     </div>
                   </div>
@@ -1750,7 +1750,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                       type="button"
                       onClick={() => onSelectPinjaman(p.id)}
                       aria-label={`Detail pinjaman ${p.id}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/10 rounded-full hover:bg-[#007AFF]/16 ios-btn-press"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       Detail Pinjaman
@@ -1759,7 +1759,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                       type="button"
                       onClick={() => setConfirmDeleteId(p.id)}
                       aria-label={`Hapus pinjaman ${p.id}`}
-                      className="p-2 rounded-lg text-slate-400 bg-white border border-slate-200 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+                      className="w-8 h-8 rounded-full text-[#636366] bg-[#F2F2F7] hover:text-[#D70015] hover:bg-[#FF3B30]/12 flex items-center justify-center ios-btn-press"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1773,40 +1773,40 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                  <th className="py-3 px-4">ID & Debitur</th>
+                <tr className="border-b border-black/[0.06] bg-[#F2F2F7]/55 text-xs font-semibold text-[#636366]">
+                  <th className="py-3 px-5">ID & Debitur</th>
                   <th className="py-3 px-4">Tanggal Pinjam</th>
                   <th className="py-3 px-4 text-right">Pokok</th>
                   <th className="py-3 px-4">Skema & Bunga</th>
                   <th className="py-3 px-4">Agunan</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-3 px-5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-black/[0.05] text-sm">
                 {filteredLoans.map((p) => {
                   const deb = debiturMap.get(p.debiturId);
                   return (
-                    <tr key={p.id} className="hover:bg-indigo-50/35 transition-colors">
-                      <td className="py-3.5 px-4">
+                    <tr key={p.id} className="hover:bg-[#007AFF]/[0.03] transition-colors">
+                      <td className="py-3.5 px-5">
                         <button
                           type="button"
                           onClick={() => onSelectPinjaman(p.id)}
                           className="text-left group"
                         >
-                          <div className="font-semibold text-slate-900 group-hover:text-indigo-600">
+                          <div className="font-semibold text-[#1C1C1E] group-hover:text-[#0062D6]">
                             {deb?.nama ?? 'Debitur'}
                           </div>
-                          <div className="text-xs font-mono-tabular text-slate-500">{p.id}</div>
+                          <div className="text-xs font-mono-tabular text-[#636366]">{p.id}</div>
                         </button>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-[#3A3A3C] whitespace-nowrap">
                         {formatTanggalID(p.tanggalPinjam)}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-mono-tabular font-bold text-[#1C1C1E] whitespace-nowrap">
                         {formatRupiah(p.pokok)}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-[#3A3A3C]">
                         {formatSkemaTenorLabel(p, dueDateByLoanMap.get(p.id))} ·{' '}
                         {p.metodeBunga === 'nominal_rp'
                           ? formatRupiah(p.nilaiBunga)
@@ -1814,21 +1814,21 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                       </td>
                       <td className="py-3.5 px-4 text-xs">
                         {p.agunan ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+                          <span className="text-[#C93400] font-semibold">
                             {p.agunan.jenis} ({p.agunan.status})
                           </span>
                         ) : (
-                          <span className="text-slate-400">Tanpa Agunan</span>
+                          <span className="text-[#8E8E93]">Tanpa Agunan</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
+                          className={`text-xs font-semibold ${
                             p.status === 'lunas'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              ? 'text-[#1B7A37]'
                               : p.status === 'macet'
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                              ? 'text-[#D70015]'
+                              : 'text-[#0062D6]'
                           }`}
                         >
                           {p.status === 'lunas'
@@ -1838,13 +1838,13 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                             : 'Aktif'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => onSelectPinjaman(p.id)}
                             aria-label={`Detail pinjaman ${p.id}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/10 rounded-full hover:bg-[#007AFF]/16 ios-btn-press"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Detail
@@ -1853,7 +1853,7 @@ export const PinjamanView: React.FC<PinjamanViewProps> = ({
                             type="button"
                             onClick={() => setConfirmDeleteId(p.id)}
                             aria-label={`Hapus pinjaman ${p.id}`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                            className="p-2 rounded-full text-[#8E8E93] hover:text-[#D70015] hover:bg-[#FF3B30]/10 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

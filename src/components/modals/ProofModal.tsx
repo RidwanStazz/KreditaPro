@@ -64,22 +64,22 @@ export const ProofModal: React.FC<ProofModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/35 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="proof-modal-title"
     >
-      <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-sky-50/60">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+      <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] bg-gradient-to-r from-[#0A84FF]/[0.07] to-transparent">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#0A84FF] to-[#5AC8FA] text-white flex items-center justify-center shrink-0 shadow-xs">
               <ImageIcon className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <h3 id="proof-modal-title" className="text-base font-semibold text-slate-900 truncate">
+              <h3 id="proof-modal-title" className="text-base font-bold text-[#1C1C1E] truncate">
                 Bukti Pembayaran Angsuran
               </h3>
-              <p className="text-xs text-slate-500 break-words">
+              <p className="text-xs text-[#636366] break-words">
                 {debitur?.nama ?? 'Debitur'} · {pinjaman.id} · Cicilan ke-{cicilan.cicilanKe}/
                 {pinjaman.jumlahTenor}
               </p>
@@ -89,7 +89,7 @@ export const ProofModal: React.FC<ProofModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal bukti pembayaran"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white transition-colors"
+            className="w-8 h-8 rounded-full bg-black/[0.06] text-[#3A3A3C] hover:bg-black/[0.1] flex items-center justify-center ios-btn-press"
           >
             <X className="w-4 h-4" />
           </button>

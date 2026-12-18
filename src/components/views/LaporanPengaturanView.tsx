@@ -148,26 +148,26 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-[22px] sm:text-[28px] font-extrabold text-[#1C1C1E] tracking-tight leading-tight">
           Laporan & Pengaturan Sistem
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-xs sm:text-sm text-[#636366] mt-1">
           Analisis laba rugi, ekspor data, konfigurasi Cloudflare D1 Sync, keamanan PIN, dan template pesan WA.
         </p>
       </div>
 
       {/* 1. Laporan Laba Rugi */}
-      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <section className="ios-card-solid p-4 sm:p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-black/[0.06]">
           <div className="flex items-start gap-3 min-w-0">
-            <span className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#34C759] to-[#00C7BE] text-white shadow-sm shadow-[#34C759]/25 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-bold text-[#1C1C1E]">
                 Laporan Laba Rugi (Profit & Loss)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#636366] mt-0.5">
                 Perhitungan pendapatan bunga, denda, admin, dan beban operasional berdasarkan rentang tanggal.
               </p>
             </div>
@@ -175,7 +175,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
 
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
-              <label htmlFor="lap-dari" className="text-xs text-slate-500 shrink-0">
+              <label htmlFor="lap-dari" className="text-xs font-medium text-[#636366] shrink-0">
                 Dari
               </label>
               <input
@@ -183,11 +183,11 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                 type="date"
                 value={dariTanggal}
                 onChange={(e) => setDariTanggal(e.target.value)}
-                className="w-full min-w-0 px-2 py-1.5 text-xs border border-slate-300 rounded-lg"
+                className="w-full min-w-0 px-2.5 py-2 text-xs ios-input"
               />
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
-              <label htmlFor="lap-sampai" className="text-xs text-slate-500 shrink-0">
+              <label htmlFor="lap-sampai" className="text-xs font-medium text-[#636366] shrink-0">
                 s/d
               </label>
               <input
@@ -195,13 +195,13 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                 type="date"
                 value={sampaiTanggal}
                 onChange={(e) => setSampaiTanggal(e.target.value)}
-                className="w-full min-w-0 px-2 py-1.5 text-xs border border-slate-300 rounded-lg"
+                className="w-full min-w-0 px-2.5 py-2 text-xs ios-input"
               />
             </div>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1B7A37] bg-[#34C759]/14 rounded-full hover:bg-[#34C759]/22 ios-btn-press"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
               Export Laporan CSV
@@ -257,18 +257,14 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               </span>
             </div>
             <div
-              className={`flex justify-between gap-3 py-3 px-3.5 border rounded-lg font-bold ${
+              className={`ios-wallet-sheen flex justify-between gap-3 py-3.5 px-4 rounded-[16px] font-bold text-white shadow-sm ${
                 labaRugi.labaBersih >= 0
-                  ? 'bg-gradient-to-r from-emerald-50 to-white border-emerald-200'
-                  : 'bg-gradient-to-r from-rose-50 to-white border-rose-200'
+                  ? 'bg-gradient-to-r from-[#1B7A37] to-[#0F766E]'
+                  : 'bg-gradient-to-r from-[#D70015] to-[#BE123C]'
               }`}
             >
-              <span className="text-slate-900">Laba Bersih Operasional</span>
-              <span
-                className={`font-mono-tabular shrink-0 text-right ${
-                  labaRugi.labaBersih >= 0 ? 'text-emerald-700' : 'text-rose-600'
-                }`}
-              >
+              <span className="relative z-10">Laba Bersih Operasional</span>
+              <span className="relative z-10 font-mono-tabular shrink-0 text-right">
                 {formatRupiah(labaRugi.labaBersih)}
               </span>
             </div>
@@ -277,17 +273,17 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       </section>
 
       {/* 2. Koneksi Database Cloudflare D1 */}
-      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
-          <span className="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+      <section className="ios-card-solid p-4 sm:p-6 space-y-4">
+        <div className="flex items-start gap-3 pb-3 border-b border-black/[0.06]">
+          <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#0A84FF] to-[#5AC8FA] text-white shadow-sm shadow-[#007AFF]/25 flex items-center justify-center shrink-0">
             <Cloud className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-[#1C1C1E]">
               Koneksi Database Cloudflare D1
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 break-words">
-              Biarkan API Base URL kosong untuk memakai endpoint relative <code className="font-mono-tabular text-sky-700 bg-sky-50 px-1 rounded">/api/sync</code> di Cloudflare Pages, atau isi URL Workers manual. Auto-sync aktif otomatis jika Secret Key diisi.
+            <p className="text-xs text-[#636366] mt-0.5 break-words">
+              Biarkan API Base URL kosong untuk memakai endpoint relative <code className="font-mono-tabular text-[#0062D6] bg-[#007AFF]/10 px-1.5 py-0.5 rounded-md">/api/sync</code> di Cloudflare Pages, atau isi URL Workers manual. Auto-sync aktif otomatis jika Secret Key diisi.
             </p>
           </div>
         </div>
@@ -304,12 +300,12 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                 value={apiBaseUrl}
                 onChange={(e) => setApiBaseUrl(e.target.value)}
                 placeholder="Kosongkan untuk /api/sync atau https://worker.domain.workers.dev"
-                className="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                className="w-full px-3.5 py-2.5 text-sm font-mono-tabular ios-input"
               />
             </div>
 
             <div>
-              <label htmlFor="d1-secret-key" className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="d1-secret-key" className="block text-xs font-semibold text-[#3A3A3C] mb-1.5">
                 API Secret Key (Bearer Token)
               </label>
               <div className="relative flex items-center">
@@ -319,13 +315,13 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                   value={apiSecretKey}
                   onChange={(e) => setApiSecretKey(e.target.value)}
                   placeholder="Masukkan Bearer Token untuk mengaktifkan Auto-Sync"
-                  className="w-full pl-3 pr-10 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  className="w-full pl-3.5 pr-10 py-2.5 text-sm font-mono-tabular ios-input"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey((prev) => !prev)}
                   aria-label={showKey ? 'Sembunyikan Secret Key' : 'Tampilkan Secret Key'}
-                  className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2.5 p-1 text-[#8E8E93] hover:text-[#1C1C1E]"
                 >
                   {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -333,10 +329,10 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0062D6] rounded-full hover:bg-[#0051B3] shadow-xs ios-btn-press"
             >
               <Save className="w-3.5 h-3.5" />
               Simpan Konfigurasi D1
@@ -345,7 +341,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               type="button"
               disabled={cloudLoading}
               onClick={() => runCloudAction(onTestCloud)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] disabled:opacity-50 ios-btn-press"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${cloudLoading ? 'animate-spin' : ''}`} />
               Tes Koneksi
@@ -354,7 +350,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               type="button"
               disabled={cloudLoading}
               onClick={() => runCloudAction(onPullCloud)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] disabled:opacity-50 ios-btn-press"
             >
               <Download className="w-3.5 h-3.5" />
               Tarik Data Cloud (Pull)
@@ -363,7 +359,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               type="button"
               disabled={cloudLoading}
               onClick={() => runCloudAction(onPushCloud)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] disabled:opacity-50 ios-btn-press"
             >
               <Upload className="w-3.5 h-3.5" />
               Kirim ke Cloud (Push)
@@ -375,27 +371,27 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       {/* 3. Profil Usaha, Template WA & Kunci PIN */}
       <form
         onSubmit={handleSavePengaturan}
-        className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-5"
+        className="ios-card-solid p-4 sm:p-6 space-y-5"
       >
-        <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
-          <span className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+        <div className="flex items-start gap-3 pb-3 border-b border-black/[0.06]">
+          <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#5856D6] to-[#AF52DE] text-white shadow-sm shadow-[#5856D6]/25 flex items-center justify-center shrink-0">
             <Building2 className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-[#1C1C1E]">
               Profil Usaha, Template WhatsApp & Keamanan PIN
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 break-words">
-              Placeholder tersedia: <code className="font-mono-tabular text-indigo-700">{'{nama}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{id_pinjaman}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{cicilan_ke}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{jatuh_tempo}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{pokok}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{bunga}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{hari_telat}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{denda}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{total}'}</code>,{' '}
-              <code className="font-mono-tabular text-indigo-700">{'{rekening}'}</code>
+            <p className="text-xs text-[#636366] mt-0.5 break-words">
+              Placeholder tersedia: <code className="font-mono-tabular text-[#5856D6]">{'{nama}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{id_pinjaman}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{cicilan_ke}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{jatuh_tempo}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{pokok}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{bunga}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{hari_telat}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{denda}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{total}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{rekening}'}</code>
             </p>
           </div>
         </div>
@@ -412,7 +408,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               onChange={(e) =>
                 setFormPengaturan({ ...formPengaturan, namaUsaha: e.target.value })
               }
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-sm ios-input"
             />
           </div>
           <div>
@@ -426,7 +422,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               onChange={(e) =>
                 setFormPengaturan({ ...formPengaturan, rekeningPembayaran: e.target.value })
               }
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-sm ios-input"
             />
           </div>
         </div>
@@ -442,7 +438,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
             onChange={(e) =>
               setFormPengaturan({ ...formPengaturan, alamatUsaha: e.target.value })
             }
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+            className="w-full px-3.5 py-2.5 text-sm ios-input"
           />
         </div>
 
@@ -469,7 +465,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                   gracePeriodDefault: Math.max(0, Number(e.target.value)),
                 })
               }
-              className="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-sm font-mono-tabular ios-input"
             />
           </div>
         </div>
@@ -486,7 +482,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               onChange={(e) =>
                 setFormPengaturan({ ...formPengaturan, templateWaH3: e.target.value })
               }
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-xs ios-input"
             />
           </div>
           <div>
@@ -500,7 +496,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               onChange={(e) =>
                 setFormPengaturan({ ...formPengaturan, templateWaH0: e.target.value })
               }
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-xs ios-input"
             />
           </div>
           <div>
@@ -514,35 +510,35 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               onChange={(e) =>
                 setFormPengaturan({ ...formPengaturan, templateWaTelat: e.target.value })
               }
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-xs ios-input"
             />
           </div>
         </div>
 
         {/* Kunci PIN */}
-        <div className="p-4 bg-violet-50/70 border border-violet-200/80 rounded-lg space-y-3">
+        <div className="p-4 bg-[#AF52DE]/[0.08] rounded-[18px] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-md bg-violet-100 text-violet-700 flex items-center justify-center">
-                <Lock className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#AF52DE] to-[#5856D6] text-white flex items-center justify-center shadow-xs">
+                <Lock className="w-4 h-4" />
               </span>
-              <span className="text-sm font-semibold text-slate-900">Kunci PIN Aplikasi</span>
+              <span className="text-sm font-bold text-[#1C1C1E]">Kunci PIN Aplikasi</span>
             </div>
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#1C1C1E] cursor-pointer">
               <input
                 type="checkbox"
                 checked={formPengaturan.pinAktif}
                 onChange={(e) =>
                   setFormPengaturan({ ...formPengaturan, pinAktif: e.target.checked })
                 }
-                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded accent-[#34C759]"
               />
               Aktifkan Kunci PIN
             </label>
           </div>
           {formPengaturan.pinAktif && (
             <div className="max-w-xs">
-              <label htmlFor="set-pin-kode" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="set-pin-kode" className="block text-xs font-semibold text-[#3A3A3C] mb-1">
                 Kode PIN (4-6 Digit Angka)
               </label>
               <input
@@ -557,7 +553,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
                     pinKode: e.target.value.replace(/\D/g, ''),
                   })
                 }
-                className="w-full px-3 py-1.5 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm font-mono-tabular bg-white rounded-[12px] shadow-[0_1px_2px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-4 focus:ring-[#007AFF]/15"
               />
             </div>
           )}
@@ -566,7 +562,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-[0_4px_14px_rgba(0,98,214,0.28)] hover:opacity-95 ios-btn-press"
           >
             <Save className="w-4 h-4" />
             Simpan Pengaturan
@@ -578,16 +574,16 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
       <PWAInstallButton variant="card" />
 
       {/* 4. Backup, Restore & Reset */}
-      <section className="bg-gradient-to-r from-amber-50/60 to-white border border-amber-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="ios-card-solid p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
-          <span className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-[11px] bg-gradient-to-br from-[#FF9500] to-[#FF3B30] text-white shadow-sm shadow-[#FF9500]/25 flex items-center justify-center shrink-0">
             <DatabaseBackup className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-[#1C1C1E]">
               Backup, Restore & Reset Data Lokal
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#636366] mt-0.5">
               Ekspor seluruh data dalam format JSON kompatibel D1 atau pulihkan dari cadangan sebelumnya.
             </p>
           </div>
@@ -597,7 +593,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           <button
             type="button"
             onClick={handleExportBackup}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] ios-btn-press"
           >
             <Download className="w-3.5 h-3.5" />
             Export Backup JSON
@@ -613,7 +609,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1C1E] bg-[#F2F2F7] rounded-full hover:bg-black/[0.08] ios-btn-press"
           >
             <Upload className="w-3.5 h-3.5" />
             Import Backup JSON
@@ -622,7 +618,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#D70015] bg-[#FF3B30]/12 rounded-full hover:bg-[#FF3B30]/20 ios-btn-press"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset Data

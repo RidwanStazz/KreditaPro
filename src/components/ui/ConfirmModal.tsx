@@ -26,23 +26,25 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
     >
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
+      <div className="w-full max-w-md bg-white/95 backdrop-blur-2xl rounded-[26px] shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-black/[0.06]">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                variant === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-indigo-50 text-indigo-600'
+              className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 text-white shadow-sm ${
+                variant === 'danger'
+                  ? 'bg-gradient-to-br from-[#FF3B30] to-[#D70015]'
+                  : 'bg-gradient-to-br from-[#0A84FF] to-[#0062D6]'
               }`}
             >
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 id="confirm-modal-title" className="text-base font-semibold text-slate-900">
+              <h3 id="confirm-modal-title" className="text-base font-bold text-[#1C1C1E]">
                 {title}
               </h3>
             </div>
@@ -51,31 +53,31 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Tutup dialog"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-full bg-black/[0.06] text-[#3A3A3C] hover:bg-black/[0.1] flex items-center justify-center ios-btn-press"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5">
-          <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+          <p className="text-sm text-[#3A3A3C] leading-relaxed">{description}</p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 px-5 py-4 bg-slate-50 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2.5 px-5 py-4 bg-[#F2F2F7]/75 border-t border-black/[0.06]">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+            className="px-4 py-2 text-sm font-semibold text-[#1C1C1E] bg-white rounded-full hover:bg-black/[0.05] shadow-[0_1px_2px_rgba(0,0,0,0.06)] whitespace-nowrap ios-btn-press"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-4 py-2 text-sm font-semibold text-white rounded-full whitespace-nowrap shadow-xs ios-btn-press ${
               variant === 'danger'
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-indigo-600 hover:bg-indigo-700'
+                ? 'bg-[#D70015] hover:bg-[#B80012]'
+                : 'bg-[#0062D6] hover:bg-[#0051B3]'
             }`}
           >
             {confirmLabel}
