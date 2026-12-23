@@ -5,6 +5,7 @@ import {
   generateContractPdf,
   generateReceiptPdf,
   resolvePdfWaAction,
+  supportsNativePdfShare,
 } from './pdfShare';
 import { createSeedData } from '../data/seed';
 import { buildContractPayloadFromLoan } from './finance';
@@ -16,11 +17,20 @@ test('ensurePdfExtension sanitizes invalid characters and avoids double extensio
   assert.equal(ensurePdfExtension('   '), 'Dokumen.pdf');
 });
 
-test('resolvePdfWaAction picks native share, download+WA, or download-only accurately', () => {
+test('resolvePdfWaAction picks native share, direct WA+download, or download-only accurately', () => {
   assert.equal(resolvePdfWaAction({ canShareFile: true, hasValidPhone: true }), 'share_file');
   assert.equal(resolvePdfWaAction({ canShareFile: true, hasValidPhone: false }), 'share_file');
+  assert.equal(
+    resolvePdfWaAction({ canShareFile: true, hasValidPhone: true, preferDirectWa: true }),
+    'download_and_wa'
+  );
+  assert.equal(
+    resolvePdfWaAction({ canShareFile: true, hasValidPhone: false, preferDirectWa: true }),
+    'download_only'
+  );
   assert.equal(resolvePdfWaAction({ canShareFile: false, hasValidPhone: true }), 'download_and_wa');
   assert.equal(resolvePdfWaAction({ canShareFile: false, hasValidPhone: false }), 'download_only');
+  assert.equal(supportsNativePdfShare(), false);
 });
 
 test('generateReceiptPdf creates a valid %PDF- binary blob with exact filename', async () => {
@@ -98,3 +108,58 @@ test('generateContractPdf creates valid single and multi-page %PDF- blobs with e
   assert.equal(draftPdf.fileName, `Draf Kontrak - ${debitur.nama}.pdf`);
   assert.ok(draftPdf.blob.size > 2000);
 });
+
+test('generateReceiptPdf and generateContractPdf support separate personal signer and NIK', async () => {
+  const seed = createSeedData('2026-12-22');
+  const personalPengaturan = {
+    ...seed.pengaturan,
+    namaUsaha: 'KreditaPro Capital',
+    namaPenandatangan: 'Ridwan Watanabe',
+    nikPenandatangan: '3174019901010001',
+    jabatanPenandatangan: 'Pemberi Pinjaman (Pribadi)',
+  };
+
+  const receiptPdf = await generateReceiptPdf(
+    {
+      idReferensi: 'KAS-XYZ999',
+      cicilanId: 'CIC-001',
+      namaDebitur: 'Budi Santoso',
+      noWaDebitur: '081234567890',
+      idPinjaman: 'PJM-2026-001',
+      cicilanKe: 1,
+      jumlahTenor: 3,
+      tanggalBayar: '2026-12-22',
+      pokokDibayar: 4000000,
+      bungaDibayar: 300000,
+      dendaDibayar: 0,
+      nominalDibayar: 4300000,
+      status: 'lunas',
+      keterangan: 'Transfer BCA',
+    },
+    personalPengaturan,
+    { includeProofImage: false, proofFileName: 'bukti.jpg', logoDataUrl: null }
+  );
+  const receiptText = new TextDecoder('latin1').decode(await receiptPdf.blob.arrayBuffer());
+  assert.ok(receiptText.includes('Ridwan Watanabe'));
+  assert.ok(receiptText.includes('KreditaPro Capital'));
+
+  const debitur = seed.debitur[0];
+  const loan = seed.pinjaman[0];
+  const contract = buildContractPayloadFromLoan(
+    loan,
+    debitur,
+    seed.cicilan.filter((c) => c.pinjamanId === loan.id)
+  );
+  const contractPdf = await generateContractPdf(contract, personalPengaturan, {
+    logoDataUrl: null,
+  });
+  const contractText = new TextDecoder('latin1').decode(await contractPdf.blob.arrayBuffer());
+  assert.ok(contractText.includes('Ridwan Watanabe'));
+  assert.ok(contractText.includes('3174019901010001'));
+  assert.ok(
+    contractText.includes('Pemberi Pinjaman (Pribadi)') ||
+      contractText.includes('Pemberi Pinjaman \\(Pribadi\\)')
+  );
+  assert.ok(contractText.includes('KreditaPro Capital'));
+});
+

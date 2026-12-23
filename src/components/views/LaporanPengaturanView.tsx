@@ -391,7 +391,9 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
               <code className="font-mono-tabular text-[#5856D6]">{'{hari_telat}'}</code>,{' '}
               <code className="font-mono-tabular text-[#5856D6]">{'{denda}'}</code>,{' '}
               <code className="font-mono-tabular text-[#5856D6]">{'{total}'}</code>,{' '}
-              <code className="font-mono-tabular text-[#5856D6]">{'{rekening}'}</code>
+              <code className="font-mono-tabular text-[#5856D6]">{'{rekening}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{nama_usaha}'}</code>,{' '}
+              <code className="font-mono-tabular text-[#5856D6]">{'{nama_penandatangan}'}</code>
             </p>
           </div>
         </div>
@@ -399,7 +401,7 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="set-nama-usaha" className="block text-xs font-medium text-slate-700 mb-1">
-              Nama Usaha
+              Nama Usaha / Brand (Kop Dokumen)
             </label>
             <input
               id="set-nama-usaha"
@@ -427,9 +429,71 @@ export const LaporanPengaturanView: React.FC<LaporanPengaturanViewProps> = ({
           </div>
         </div>
 
+        <div className="rounded-[18px] bg-[#5856D6]/[0.06] border border-[#5856D6]/15 p-3.5 sm:p-4 space-y-3">
+          <div>
+            <p className="text-xs font-bold text-[#1C1C1E]">
+              Identitas Kreditur / Penandatangan Dokumen (Pribadi)
+            </p>
+            <p className="text-[11px] text-[#636366] mt-0.5 leading-relaxed">
+              Isi nama pribadi Anda jika usaha belum berbadan hukum. Nama & NIK ini akan tercantum sebagai{' '}
+              <strong>Pihak Pertama (Pemberi Pinjaman)</strong> serta penandatangan di semua Kontrak dan Kwitansi.
+              Jika dikosongkan, dokumen akan menggunakan Nama Usaha di atas.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label htmlFor="set-nama-penandatangan" className="block text-xs font-medium text-slate-700 mb-1">
+                Nama Lengkap Penandatangan
+              </label>
+              <input
+                id="set-nama-penandatangan"
+                type="text"
+                placeholder="Contoh: Budi Pratama"
+                value={formPengaturan.namaPenandatangan ?? ''}
+                onChange={(e) =>
+                  setFormPengaturan({ ...formPengaturan, namaPenandatangan: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 text-sm ios-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="set-nik-penandatangan" className="block text-xs font-medium text-slate-700 mb-1">
+                NIK / KTP Kreditur (Opsional)
+              </label>
+              <input
+                id="set-nik-penandatangan"
+                type="text"
+                inputMode="numeric"
+                placeholder="16 digit NIK sesuai KTP"
+                value={formPengaturan.nikPenandatangan ?? ''}
+                onChange={(e) =>
+                  setFormPengaturan({ ...formPengaturan, nikPenandatangan: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 text-sm font-mono-tabular ios-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="set-jabatan-penandatangan" className="block text-xs font-medium text-slate-700 mb-1">
+                Peran / Keterangan (Opsional)
+              </label>
+              <input
+                id="set-jabatan-penandatangan"
+                type="text"
+                placeholder="Pemberi Pinjaman"
+                value={formPengaturan.jabatanPenandatangan ?? ''}
+                onChange={(e) =>
+                  setFormPengaturan({ ...formPengaturan, jabatanPenandatangan: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 text-sm ios-input"
+              />
+            </div>
+          </div>
+        </div>
+
         <div>
           <label htmlFor="set-alamat" className="block text-xs font-medium text-slate-700 mb-1">
-            Alamat Usaha (Tampil di Kwitansi Digital)
+            Alamat Usaha / Kreditur (Tampil di Kontrak & Kwitansi)
           </label>
           <input
             id="set-alamat"

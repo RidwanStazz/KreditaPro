@@ -305,6 +305,32 @@ export function hitungSkorKreditDebitur(
   return 'Grade A - Lancar';
 }
 
+export interface KrediturIdentity {
+  namaUsaha: string;
+  namaPenandatangan: string;
+  nikPenandatangan: string;
+  jabatanPenandatangan: string;
+  isSeparateSigner: boolean;
+}
+
+export function resolveKrediturIdentity(pengaturan: Pengaturan): KrediturIdentity {
+  const namaUsaha = (pengaturan.namaUsaha || '').trim() || 'KreditaPro';
+  const rawSigner = (pengaturan.namaPenandatangan || '').trim();
+  const namaPenandatangan = rawSigner || namaUsaha;
+  const nikPenandatangan = (pengaturan.nikPenandatangan || '').trim();
+  const jabatanPenandatangan = (pengaturan.jabatanPenandatangan || '').trim() || 'Pemberi Pinjaman';
+  const isSeparateSigner =
+    Boolean(rawSigner) && rawSigner.toLowerCase() !== namaUsaha.toLowerCase();
+
+  return {
+    namaUsaha,
+    namaPenandatangan,
+    nikPenandatangan,
+    jabatanPenandatangan,
+    isSeparateSigner,
+  };
+}
+
 export function buatPesanWaTagihan(
   item: CicilanTerkalkulasi,
   pengaturan: Pengaturan
@@ -318,6 +344,7 @@ export function buatPesanWaTagihan(
 
   const nama = item.debitur?.nama ?? 'Bapak/Ibu';
   const sisaPokokDanBunga = Math.max(0, item.cicilan.pokok + item.cicilan.bunga - item.cicilan.jumlahDibayar);
+  const kreditur = resolveKrediturIdentity(pengaturan);
 
   const replacements: Record<string, string> = {
     '{nama}': nama,
@@ -331,7 +358,8 @@ export function buatPesanWaTagihan(
     '{total}': formatRupiah(item.sisaTagihan),
     '{sisa_pokok_bunga}': formatRupiah(sisaPokokDanBunga),
     '{rekening}': pengaturan.rekeningPembayaran,
-    '{nama_usaha}': pengaturan.namaUsaha,
+    '{nama_usaha}': kreditur.namaUsaha,
+    '{nama_penandatangan}': kreditur.namaPenandatangan,
   };
 
   let hasil = template;
@@ -354,11 +382,13 @@ export function buatPesanWaKwitansi(
   },
   pengaturan: Pengaturan
 ): string {
+  const kreditur = resolveKrediturIdentity(pengaturan);
   return [
     `*KWITANSI PEMBAYARAN RESMI*`,
-    `${pengaturan.namaUsaha}`,
+    `${kreditur.namaUsaha}`,
     `--------------------------------`,
     `Nama Debitur : ${item.namaDebitur}`,
+    kreditur.isSeparateSigner ? `Diterima Oleh: ${kreditur.namaPenandatangan}` : null,
     `ID Pinjaman  : ${item.idPinjaman}`,
     `Cicilan Ke   : ${item.cicilanKe} dari ${item.jumlahTenor}`,
     `Tanggal Bayar: ${formatTanggalID(item.tanggalBayar)}`,
@@ -519,13 +549,20 @@ export function buatPesanWaKontrak(
     }
   }
 
+  const kreditur = resolveKrediturIdentity(pengaturan);
   const lines: Array<string | null> = [
     `*SURAT PERJANJIAN PINJAMAN*${contract.isDraft ? ' _(DRAF)_' : ''}`,
-    `${pengaturan.namaUsaha}`,
+    `${kreditur.namaUsaha}`,
     pengaturan.alamatUsaha ? pengaturan.alamatUsaha : null,
     `--------------------------------`,
     contract.isDraft ? `Status      : Draf Pratinjau` : `No. Kontrak : KTR/${contract.idPinjaman}`,
     `Tanggal     : ${formatTanggalID(contract.tanggalPinjam)}`,
+    ``,
+    `*DATA KREDITUR (PIHAK PERTAMA)*`,
+    `Nama        : ${kreditur.namaPenandatangan}`,
+    kreditur.nikPenandatangan ? `NIK         : ${kreditur.nikPenandatangan}` : null,
+    kreditur.isSeparateSigner ? `Unit/Usaha  : ${kreditur.namaUsaha}` : null,
+    pengaturan.alamatUsaha ? `Alamat      : ${pengaturan.alamatUsaha}` : null,
     ``,
     `*DATA DEBITUR (PIHAK KEDUA)*`,
     `Nama        : ${contract.debitur.nama}`,

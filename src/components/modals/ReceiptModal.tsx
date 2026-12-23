@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -8,11 +8,12 @@ import {
   Image as ImageIcon,
   MessageCircle,
   Printer,
+  Share2,
   Upload,
   X,
 } from 'lucide-react';
 import type { Pengaturan } from '../../types';
-import { buatPesanWaKwitansi } from '../../utils/finance';
+import { buatPesanWaKwitansi, resolveKrediturIdentity } from '../../utils/finance';
 import {
   downloadDataUrl,
   isPdfDataUrl,
@@ -30,6 +31,7 @@ import {
   generateReceiptPdf,
   loadLogoDataUrl,
   shareOrDownloadPdfToWa,
+  supportsNativePdfShare,
   type GeneratedPdf,
 } from '../../utils/pdfShare';
 import type { ReceiptPayload } from './PaymentModal';
@@ -61,6 +63,7 @@ const ReceiptSheet: React.FC<ReceiptSheetProps> = ({
   proofFileName,
   forPrint = false,
 }) => {
+  const kreditur = resolveKrediturIdentity(pengaturan);
   return (
     <div
       className={
@@ -73,12 +76,12 @@ const ReceiptSheet: React.FC<ReceiptSheetProps> = ({
         <div className="flex justify-center mb-2.5">
           <BrandLogo
             size={forPrint ? 'md' : 'sm'}
-            alt={`Logo ${pengaturan.namaUsaha}`}
+            alt={`Logo ${kreditur.namaUsaha}`}
             className="ring-slate-200"
           />
         </div>
         <p className={forPrint ? 'text-lg font-bold text-slate-900' : 'text-base font-bold text-slate-900'}>
-          {pengaturan.namaUsaha}
+          {kreditur.namaUsaha}
         </p>
         <p className="text-xs text-slate-500 mt-0.5">{pengaturan.alamatUsaha}</p>
         <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
@@ -114,6 +117,14 @@ const ReceiptSheet: React.FC<ReceiptSheetProps> = ({
           <span className="text-slate-500 shrink-0">Nama Debitur</span>
           <span className="font-semibold text-slate-900 text-right">{receipt.namaDebitur}</span>
         </div>
+        {kreditur.isSeparateSigner && (
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-500 shrink-0">Diterima Oleh</span>
+            <span className="font-semibold text-slate-900 text-right">
+              {kreditur.namaPenandatangan}
+            </span>
+          </div>
+        )}
         <div className="flex justify-between gap-4">
           <span className="text-slate-500 shrink-0">ID Pinjaman</span>
           <span className="font-mono-tabular text-slate-900 text-right">{receipt.idPinjaman}</span>
@@ -164,8 +175,14 @@ const ReceiptSheet: React.FC<ReceiptSheetProps> = ({
             {receipt.keterangan || 'Sah tanpa tanda tangan basah'}
           </span>
         </div>
+        {kreditur.isSeparateSigner && (
+          <p className="text-[11px] text-slate-600 text-center pt-2">
+            Penerima pembayaran: <span className="font-semibold text-slate-800">{kreditur.namaPenandatangan}</span>{' '}
+            <span className="text-slate-400">({kreditur.namaUsaha})</span>
+          </p>
+        )}
         {forPrint && (
-          <p className="text-[11px] text-slate-400 text-center pt-3">
+          <p className="text-[11px] text-slate-400 text-center pt-2">
             Kwitansi ini diterbitkan secara elektronik dan sah tanpa tanda tangan basah.
           </p>
         )}
@@ -199,13 +216,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const [includeProofOnPrint, setIncludeProofOnPrint] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
-  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | 'direct_wa' | null>(null);
   const [pdfNotice, setPdfNotice] = useState<{
     tone: 'success' | 'info' | 'error';
     message: string;
     fileName?: string;
     showWaLink?: boolean;
   } | null>(null);
+  const canNativeSharePdf = useMemo(() => supportsNativePdfShare(), []);
   const logoDataUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -306,9 +324,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     }
   };
 
-  const handleSendPdfToWa = async () => {
+  const handleSendPdfToWa = async (preferDirectWa = false) => {
     if (pdfBusy) return;
-    setPdfBusy('share');
+    setPdfBusy(preferDirectWa ? 'direct_wa' : 'share');
     setPdfNotice(null);
     try {
       const pdf = await createPdf();
@@ -318,18 +336,21 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         waUrl,
         title: receiptPdfTitle,
         text: teksWa,
+        preferDirectWa,
       });
       if (result.status === 'shared') {
         setPdfNotice({
           tone: 'success',
-          message: `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
+          message: result.captionCopied
+            ? `PDF "${result.fileName}" siap dibagikan. Caption template juga disalin ke clipboard jika tidak muncul otomatis di WA.`
+            : `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
           fileName: result.fileName,
           showWaLink: hasValidWaPhone,
         });
       } else if (result.status === 'downloaded_open_wa') {
         setPdfNotice({
           tone: 'info',
-          message: `PDF "${result.fileName}" telah diunduh. Lampirkan file PDF tersebut di chat WhatsApp ${receipt.namaDebitur}.`,
+          message: `PDF "${result.fileName}" diunduh & chat ${receipt.namaDebitur} dibuka dengan pesan template. Tinggal lampirkan file PDF tersebut.`,
           fileName: result.fileName,
           showWaLink: true,
         });
@@ -527,17 +548,40 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
           )}
 
           <div className="p-3.5 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] space-y-2">
-            <button
-              type="button"
-              disabled={pdfBusy !== null}
-              onClick={handleSendPdfToWa}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 ios-btn-press"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>
-                {pdfBusy === 'share' ? 'Menyiapkan PDF...' : 'Kirim PDF Kwitansi ke WA'}
-              </span>
-            </button>
+            {canNativeSharePdf ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={pdfBusy !== null}
+                  onClick={() => handleSendPdfToWa(false)}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+                >
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{pdfBusy === 'share' ? 'Proses...' : 'Bagikan PDF'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={pdfBusy !== null}
+                  onClick={() => handleSendPdfToWa(true)}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#0062D6] rounded-full shadow-xs hover:bg-[#0051B5] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{pdfBusy === 'direct_wa' ? 'Proses...' : 'Chat WA Debitur'}</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={() => handleSendPdfToWa(true)}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 ios-btn-press"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>
+                  {pdfBusy === 'direct_wa' ? 'Menyiapkan PDF...' : 'Unduh PDF & Chat WA Debitur'}
+                </span>
+              </button>
+            )}
 
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <button

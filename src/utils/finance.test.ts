@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buatPesanWaKontrak,
+  buatPesanWaKwitansi,
   buatPesanWaTagihan,
   buildContractPayloadFromLoan,
   generateJadwalCicilan,
@@ -9,6 +10,7 @@ import {
   hitungSkorKreditDebitur,
   kalkulasiSemuaCicilan,
   resizeTanggalManualList,
+  resolveKrediturIdentity,
   validateJadwalJatuhTempo,
 } from './finance';
 import {
@@ -475,3 +477,65 @@ test('detectPwaPlatform and getPwaInstallState resolve iOS, Android, Desktop, an
   assert.equal(getPwaInstallState({ isStandalone: false, hasDeferredPrompt: true }), 'prompt');
   assert.equal(getPwaInstallState({ isStandalone: false, hasDeferredPrompt: false }), 'guide');
 });
+
+test('resolveKrediturIdentity separates brand name from personal signer across WA documents', () => {
+  const seed = createSeedData('2026-12-22');
+
+  const fallbackId = resolveKrediturIdentity({
+    ...seed.pengaturan,
+    namaPenandatangan: '',
+    nikPenandatangan: '',
+    jabatanPenandatangan: '',
+  });
+  assert.equal(fallbackId.namaPenandatangan, seed.pengaturan.namaUsaha);
+  assert.equal(fallbackId.isSeparateSigner, false);
+  assert.equal(fallbackId.jabatanPenandatangan, 'Pemberi Pinjaman');
+
+  const sameId = resolveKrediturIdentity({
+    ...seed.pengaturan,
+    namaPenandatangan: seed.pengaturan.namaUsaha.toUpperCase(),
+  });
+  assert.equal(sameId.isSeparateSigner, false);
+
+  const personalPengaturan = {
+    ...seed.pengaturan,
+    namaUsaha: 'KreditaPro Capital',
+    namaPenandatangan: 'Ridwan Watanabe',
+    nikPenandatangan: '3174019901010001',
+    jabatanPenandatangan: 'Pemberi Pinjaman (Pribadi)',
+  };
+  const separateId = resolveKrediturIdentity(personalPengaturan);
+  assert.equal(separateId.namaUsaha, 'KreditaPro Capital');
+  assert.equal(separateId.namaPenandatangan, 'Ridwan Watanabe');
+  assert.equal(separateId.nikPenandatangan, '3174019901010001');
+  assert.equal(separateId.jabatanPenandatangan, 'Pemberi Pinjaman (Pribadi)');
+  assert.equal(separateId.isSeparateSigner, true);
+
+  const kwitansiMsg = buatPesanWaKwitansi(
+    {
+      namaDebitur: 'Budi Santoso',
+      idPinjaman: 'PJM-2026-001',
+      cicilanKe: 1,
+      jumlahTenor: 3,
+      tanggalBayar: '2026-12-22',
+      nominalDibayar: 4300000,
+      dendaDibayar: 0,
+      status: 'lunas',
+    },
+    personalPengaturan
+  );
+  assert.ok(kwitansiMsg.includes('KreditaPro Capital'));
+  assert.ok(kwitansiMsg.includes('Diterima Oleh: Ridwan Watanabe'));
+
+  const contract = buildContractPayloadFromLoan(
+    seed.pinjaman[0],
+    seed.debitur[0],
+    seed.cicilan.filter((c) => c.pinjamanId === seed.pinjaman[0].id)
+  );
+  const kontrakMsg = buatPesanWaKontrak(contract, personalPengaturan);
+  assert.ok(kontrakMsg.includes('*DATA KREDITUR (PIHAK PERTAMA)*'));
+  assert.ok(kontrakMsg.includes('Nama        : Ridwan Watanabe'));
+  assert.ok(kontrakMsg.includes('NIK         : 3174019901010001'));
+  assert.ok(kontrakMsg.includes('Unit/Usaha  : KreditaPro Capital'));
+});
+

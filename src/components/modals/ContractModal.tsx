@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -8,11 +8,12 @@ import {
   FileText,
   MessageCircle,
   Printer,
+  Share2,
   Shield,
   X,
 } from 'lucide-react';
 import type { Pengaturan } from '../../types';
-import { buatPesanWaKontrak, type ContractPayload } from '../../utils/finance';
+import { buatPesanWaKontrak, resolveKrediturIdentity, type ContractPayload } from '../../utils/finance';
 import {
   buildContractPdfTitle,
   buildWaLink,
@@ -30,6 +31,7 @@ import {
   generateContractPdf,
   loadLogoDataUrl,
   shareOrDownloadPdfToWa,
+  supportsNativePdfShare,
   type GeneratedPdf,
 } from '../../utils/pdfShare';
 import { BRAND_LOGO_SRC, BrandLogo } from '../ui/BrandLogo';
@@ -52,6 +54,7 @@ const ContractSheet: React.FC<ContractSheetProps> = ({
   pengaturan,
   forPrint = false,
 }) => {
+  const kreditur = resolveKrediturIdentity(pengaturan);
   const firstDue = contract.jadwal[0]?.tanggalJatuhTempo;
   const lastDue = contract.jadwal[contract.jadwal.length - 1]?.tanggalJatuhTempo;
   const totalHari =
@@ -151,11 +154,27 @@ const ContractSheet: React.FC<ContractSheetProps> = ({
           </p>
           <dl className="space-y-1">
             <div className="flex justify-between gap-2">
-              <dt className="text-slate-500 shrink-0">Nama Usaha</dt>
+              <dt className="text-slate-500 shrink-0">Nama Lengkap</dt>
               <dd className="font-semibold text-slate-900 text-right break-words">
-                {pengaturan.namaUsaha}
+                {kreditur.namaPenandatangan}
               </dd>
             </div>
+            {kreditur.nikPenandatangan && (
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500 shrink-0">NIK / KTP</dt>
+                <dd className="font-mono-tabular text-slate-800 text-right break-words">
+                  {kreditur.nikPenandatangan}
+                </dd>
+              </div>
+            )}
+            {kreditur.isSeparateSigner && (
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500 shrink-0">Unit / Usaha</dt>
+                <dd className="text-slate-800 text-right break-words">
+                  {kreditur.namaUsaha}
+                </dd>
+              </div>
+            )}
             <div className="flex justify-between gap-2">
               <dt className="text-slate-500 shrink-0">Alamat</dt>
               <dd className="text-slate-800 text-right break-words">
@@ -500,10 +519,15 @@ const ContractSheet: React.FC<ContractSheetProps> = ({
       >
         <div>
           <p className="text-slate-500">Pihak Pertama</p>
-          <p className="font-semibold text-slate-800">Pemberi Pinjaman</p>
+          <p className="font-semibold text-slate-800">{kreditur.jabatanPenandatangan}</p>
           <div className={forPrint ? 'h-14' : 'h-16'} />
           <div className="border-t border-slate-400 pt-1 mx-auto max-w-[190px]">
-            <p className="font-bold text-slate-900 break-words">{pengaturan.namaUsaha}</p>
+            <p className="font-bold text-slate-900 break-words">{kreditur.namaPenandatangan}</p>
+            {kreditur.isSeparateSigner && (
+              <p className="text-[10px] text-slate-500 break-words">
+                Unit Usaha: {kreditur.namaUsaha}
+              </p>
+            )}
           </div>
         </div>
         <div>
@@ -518,7 +542,7 @@ const ContractSheet: React.FC<ContractSheetProps> = ({
 
       {forPrint && (
         <p className="text-[9.5px] text-slate-400 text-center pt-2 border-t border-slate-100">
-          Dokumen ini dicetak secara elektronik melalui {pengaturan.namaUsaha}.
+          Dokumen ini dicetak secara elektronik melalui {kreditur.namaUsaha}.
         </p>
       )}
     </div>
@@ -532,13 +556,14 @@ export const ContractModal: React.FC<ContractModalProps> = ({
   onConfirmDraft,
 }) => {
   const [copied, setCopied] = useState(false);
-  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | 'direct_wa' | null>(null);
   const [pdfNotice, setPdfNotice] = useState<{
     tone: 'success' | 'info' | 'error';
     message: string;
     fileName?: string;
     showWaLink?: boolean;
   } | null>(null);
+  const canNativeSharePdf = useMemo(() => supportsNativePdfShare(), []);
   const logoDataUrlRef = useRef<string | null>(null);
 
   const isOpen = Boolean(contract);
@@ -621,9 +646,9 @@ export const ContractModal: React.FC<ContractModalProps> = ({
     }
   };
 
-  const handleSendPdfToWa = async () => {
+  const handleSendPdfToWa = async (preferDirectWa = false) => {
     if (pdfBusy) return;
-    setPdfBusy('share');
+    setPdfBusy(preferDirectWa ? 'direct_wa' : 'share');
     setPdfNotice(null);
     try {
       const pdf = await createPdf();
@@ -633,18 +658,21 @@ export const ContractModal: React.FC<ContractModalProps> = ({
         waUrl,
         title: contractPdfTitle,
         text: teksWa,
+        preferDirectWa,
       });
       if (result.status === 'shared') {
         setPdfNotice({
           tone: 'success',
-          message: `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
+          message: result.captionCopied
+            ? `PDF "${result.fileName}" siap dibagikan. Caption template juga disalin ke clipboard jika tidak muncul otomatis di WA.`
+            : `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
           fileName: result.fileName,
           showWaLink: hasValidWaPhone,
         });
       } else if (result.status === 'downloaded_open_wa') {
         setPdfNotice({
           tone: 'info',
-          message: `PDF "${result.fileName}" telah diunduh. Lampirkan file PDF tersebut di chat WhatsApp ${contract.debitur.nama}.`,
+          message: `PDF "${result.fileName}" diunduh & chat ${contract.debitur.nama} dibuka dengan pesan template. Tinggal lampirkan file PDF tersebut.`,
           fileName: result.fileName,
           showWaLink: true,
         });
@@ -765,17 +793,40 @@ export const ContractModal: React.FC<ContractModalProps> = ({
           {/* Footer Actions */}
           <div className="p-3 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <button
-                type="button"
-                disabled={pdfBusy !== null}
-                onClick={handleSendPdfToWa}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>
-                  {pdfBusy === 'share' ? 'Menyiapkan PDF...' : 'Kirim PDF Kontrak ke WA'}
-                </span>
-              </button>
+              {canNativeSharePdf ? (
+                <div className="flex-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={pdfBusy !== null}
+                    onClick={() => handleSendPdfToWa(false)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+                  >
+                    <Share2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{pdfBusy === 'share' ? 'Proses...' : 'Bagikan PDF'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pdfBusy !== null}
+                    onClick={() => handleSendPdfToWa(true)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#0062D6] rounded-full shadow-xs hover:bg-[#0051B5] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{pdfBusy === 'direct_wa' ? 'Proses...' : 'Chat WA Debitur'}</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={pdfBusy !== null}
+                  onClick={() => handleSendPdfToWa(true)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    {pdfBusy === 'direct_wa' ? 'Menyiapkan PDF...' : 'Unduh PDF & Chat WA Debitur'}
+                  </span>
+                </button>
+              )}
 
               {contract.isDraft && onConfirmDraft ? (
                 <button

@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { Pengaturan } from '../types';
 import type { ReceiptPayload } from '../components/modals/PaymentModal';
-import type { ContractPayload } from './finance';
+import { resolveKrediturIdentity, type ContractPayload } from './finance';
 import {
   buildContractPdfTitle,
   buildReceiptPdfTitle,
@@ -19,7 +19,7 @@ import {
 export type PdfWaAction = 'share_file' | 'download_and_wa' | 'download_only';
 
 export type PdfWaResult =
-  | { status: 'shared'; fileName: string }
+  | { status: 'shared'; fileName: string; captionCopied: boolean }
   | { status: 'cancelled'; fileName: string }
   | { status: 'downloaded_open_wa'; fileName: string }
   | { status: 'downloaded_no_phone'; fileName: string };
@@ -42,8 +42,9 @@ export function ensurePdfExtension(title: string): string {
 export function resolvePdfWaAction(params: {
   canShareFile: boolean;
   hasValidPhone: boolean;
+  preferDirectWa?: boolean;
 }): PdfWaAction {
-  if (params.canShareFile) {
+  if (!params.preferDirectWa && params.canShareFile) {
     return 'share_file';
   }
   return params.hasValidPhone ? 'download_and_wa' : 'download_only';
@@ -59,6 +60,32 @@ export function canSharePdfFile(file: File): boolean {
   } catch {
     return false;
   }
+}
+
+export function supportsNativePdfShare(): boolean {
+  if (typeof navigator === 'undefined' || typeof File === 'undefined') return false;
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+    return false;
+  }
+  try {
+    const probe = new File(['%PDF-'], 'probe.pdf', { type: 'application/pdf' });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+export async function copyTextBestEffort(text: string): Promise<boolean> {
+  if (!text || typeof navigator === 'undefined') return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Clipboard API may be blocked without focus or permission
+  }
+  return false;
 }
 
 export function buildPdfFile(blob: Blob, fileName: string): File {
@@ -90,27 +117,48 @@ export function openExternalLinkSafe(url: string): void {
   document.body.removeChild(a);
 }
 
+export function downloadAndOpenWaDirect(params: {
+  pdf: GeneratedPdf;
+  phone: string;
+  waUrl: string;
+}): PdfWaResult {
+  const hasValidPhone = Boolean(normalizeWaPhone(params.phone));
+  downloadBlob(params.pdf.blob, params.pdf.fileName);
+
+  if (hasValidPhone) {
+    openExternalLinkSafe(params.waUrl);
+    return { status: 'downloaded_open_wa', fileName: params.pdf.fileName };
+  }
+
+  return { status: 'downloaded_no_phone', fileName: params.pdf.fileName };
+}
+
 export async function shareOrDownloadPdfToWa(params: {
   pdf: GeneratedPdf;
   phone: string;
   waUrl: string;
   title: string;
   text: string;
+  preferDirectWa?: boolean;
 }): Promise<PdfWaResult> {
   const hasValidPhone = Boolean(normalizeWaPhone(params.phone));
   const action = resolvePdfWaAction({
     canShareFile: canSharePdfFile(params.pdf.file),
     hasValidPhone,
+    preferDirectWa: params.preferDirectWa,
   });
 
   if (action === 'share_file') {
+    // Start clipboard backup without awaiting first so iOS/Android keeps user activation for navigator.share
+    const copyPromise = copyTextBestEffort(params.text);
     try {
       await navigator.share({
         files: [params.pdf.file],
         title: params.title,
         text: params.text,
       });
-      return { status: 'shared', fileName: params.pdf.fileName };
+      const captionCopied = await copyPromise;
+      return { status: 'shared', fileName: params.pdf.fileName, captionCopied };
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         return { status: 'cancelled', fileName: params.pdf.fileName };
@@ -122,14 +170,11 @@ export async function shareOrDownloadPdfToWa(params: {
     }
   }
 
-  downloadBlob(params.pdf.blob, params.pdf.fileName);
-
-  if (hasValidPhone) {
-    openExternalLinkSafe(params.waUrl);
-    return { status: 'downloaded_open_wa', fileName: params.pdf.fileName };
-  }
-
-  return { status: 'downloaded_no_phone', fileName: params.pdf.fileName };
+  return downloadAndOpenWaDirect({
+    pdf: params.pdf,
+    phone: params.phone,
+    waUrl: params.waUrl,
+  });
 }
 
 let cachedLogoPromise: Promise<string | null> | null = null;
@@ -350,10 +395,11 @@ export async function generateReceiptPdf(
   }
 
   // Business name & address
+  const kreditur = resolveKrediturIdentity(pengaturan);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.setTextColor(15, 23, 42);
-  doc.text(pengaturan.namaUsaha || 'KreditaPro', pageW / 2, y, { align: 'center' });
+  doc.text(kreditur.namaUsaha, pageW / 2, y, { align: 'center' });
   y += 5;
 
   if (pengaturan.alamatUsaha) {
@@ -416,6 +462,11 @@ export async function generateReceiptPdf(
   y = drawKeyValueRow(doc, 'Nama Debitur', receipt.namaDebitur, innerLeft, innerRight, y, {
     boldValue: true,
   });
+  if (kreditur.isSeparateSigner) {
+    y = drawKeyValueRow(doc, 'Diterima Oleh', kreditur.namaPenandatangan, innerLeft, innerRight, y, {
+      boldValue: true,
+    });
+  }
   if (receipt.noWaDebitur) {
     y = drawKeyValueRow(doc, 'No. WhatsApp', receipt.noWaDebitur, innerLeft, innerRight, y, {
       mono: true,
@@ -521,6 +572,19 @@ export async function generateReceiptPdf(
     y += proofBoxH - 4;
   }
 
+  if (kreditur.isSeparateSigner) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      `Penerima pembayaran: ${kreditur.namaPenandatangan} (${kreditur.namaUsaha})`,
+      pageW / 2,
+      y + 3.5,
+      { align: 'center' }
+    );
+    y += 4.5;
+  }
+
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.8);
   doc.setTextColor(148, 163, 184);
@@ -540,7 +604,8 @@ export async function generateReceiptPdf(
   doc.setProperties({
     title: buildReceiptPdfTitle(receipt),
     subject: `Kwitansi Pembayaran ${receipt.idPinjaman}`,
-    creator: pengaturan.namaUsaha || 'KreditaPro',
+    author: kreditur.namaPenandatangan,
+    creator: kreditur.namaUsaha,
   });
 
   const blob = doc.output('blob');
@@ -679,11 +744,18 @@ export async function generateContractPdf(
     return curY;
   };
 
+  const kreditur = resolveKrediturIdentity(pengaturan);
   const p1Rows: Array<[string, string, boolean?]> = [
-    ['Nama Usaha', pengaturan.namaUsaha || '-', true],
-    ['Alamat', pengaturan.alamatUsaha || '-'],
-    ['Rek. Resmi', pengaturan.rekeningPembayaran || '-'],
+    ['Nama Lengkap', kreditur.namaPenandatangan, true],
   ];
+  if (kreditur.nikPenandatangan) {
+    p1Rows.push(['NIK / KTP', kreditur.nikPenandatangan]);
+  }
+  if (kreditur.isSeparateSigner) {
+    p1Rows.push(['Unit / Usaha', kreditur.namaUsaha]);
+  }
+  p1Rows.push(['Alamat', pengaturan.alamatUsaha || '-']);
+  p1Rows.push(['Rek. Resmi', pengaturan.rekeningPembayaran || '-']);
   const p2Rows: Array<[string, string, boolean?]> = [
     ['Nama Lengkap', contract.debitur.nama || '-', true],
     ['NIK / KTP', contract.debitur.nik || '-'],
@@ -969,7 +1041,7 @@ export async function generateContractPdf(
   const clauseBlocks = clauses.map((c) => doc.splitTextToSize(c, contentW) as string[]);
   const clausesHeight =
     clauseBlocks.reduce((sum, lines) => sum + lines.length * 3.7 + 1.4, 0) + 8;
-  const sigHeight = 36;
+  const sigHeight = kreditur.isSeparateSigner ? 41 : 36;
 
   if (y + clausesHeight + sigHeight > pageH - 12) {
     doc.addPage();
@@ -1008,7 +1080,7 @@ export async function generateContractPdf(
   y += 4;
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(30, 41, 59);
-  doc.text('Pemberi Pinjaman', leftCenter, y, { align: 'center' });
+  doc.text(kreditur.jabatanPenandatangan, leftCenter, y, { align: 'center' });
   doc.text('Penerima Pinjaman', rightCenter, y, { align: 'center' });
 
   y += 17;
@@ -1021,8 +1093,16 @@ export async function generateContractPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.8);
   doc.setTextColor(15, 23, 42);
-  doc.text(pengaturan.namaUsaha || 'KreditaPro', leftCenter, y, { align: 'center' });
+  doc.text(kreditur.namaPenandatangan, leftCenter, y, { align: 'center' });
   doc.text(contract.debitur.nama || 'Debitur', rightCenter, y, { align: 'center' });
+
+  if (kreditur.isSeparateSigner) {
+    y += 3.6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.4);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Unit Usaha: ${kreditur.namaUsaha}`, leftCenter, y, { align: 'center' });
+  }
 
   y += 7;
   doc.setDrawColor(241, 245, 249);
@@ -1033,7 +1113,7 @@ export async function generateContractPdf(
   doc.setFontSize(7.4);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    `Dokumen ini dicetak secara elektronik melalui ${pengaturan.namaUsaha || 'KreditaPro'}.`,
+    `Dokumen ini dicetak secara elektronik melalui ${kreditur.namaUsaha}.`,
     pageW / 2,
     y,
     { align: 'center' }
@@ -1042,7 +1122,8 @@ export async function generateContractPdf(
   doc.setProperties({
     title: pdfTitle,
     subject: `Kontrak Perjanjian Pinjaman ${contract.idPinjaman}`,
-    creator: pengaturan.namaUsaha || 'KreditaPro',
+    author: kreditur.namaPenandatangan,
+    creator: kreditur.namaUsaha,
   });
 
   const blob = doc.output('blob');

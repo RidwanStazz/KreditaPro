@@ -79,6 +79,9 @@ export interface MutasiKas {
 
 export interface Pengaturan {
   namaUsaha: string;
+  namaPenandatangan?: string;
+  nikPenandatangan?: string;
+  jabatanPenandatangan?: string;
   alamatUsaha: string;
   rekeningPembayaran: string;
   dendaDefault: number;
