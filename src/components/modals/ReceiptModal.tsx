@@ -23,9 +23,17 @@ import {
   buildWaLink,
   formatRupiah,
   formatTanggalID,
+  normalizeWaPhone,
 } from '../../utils/format';
+import {
+  downloadBlob,
+  generateReceiptPdf,
+  loadLogoDataUrl,
+  shareOrDownloadPdfToWa,
+  type GeneratedPdf,
+} from '../../utils/pdfShare';
 import type { ReceiptPayload } from './PaymentModal';
-import { BrandLogo } from '../ui/BrandLogo';
+import { BRAND_LOGO_SRC, BrandLogo } from '../ui/BrandLogo';
 
 interface ReceiptModalProps {
   receipt: ReceiptPayload | null;
@@ -191,13 +199,31 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const [includeProofOnPrint, setIncludeProofOnPrint] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<{
+    tone: 'success' | 'info' | 'error';
+    message: string;
+    fileName?: string;
+    showWaLink?: boolean;
+  } | null>(null);
+  const logoDataUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isOpen = Boolean(receipt);
   const receiptPdfTitle = receipt ? buildReceiptPdfTitle(receipt) : '';
 
   useEffect(() => {
+    setPdfNotice(null);
+    setPdfBusy(null);
+  }, [receipt?.idReferensi, receipt?.cicilanId]);
+
+  useEffect(() => {
     if (!isOpen || !receiptPdfTitle) return;
+    let active = true;
+    loadLogoDataUrl(BRAND_LOGO_SRC).then((dataUrl) => {
+      if (active) logoDataUrlRef.current = dataUrl;
+    });
+
     const previousTitle = document.title;
     document.title = receiptPdfTitle;
     document.body.classList.add('printing-receipt');
@@ -208,6 +234,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     window.addEventListener('beforeprint', handleBeforePrint);
 
     return () => {
+      active = false;
       window.removeEventListener('beforeprint', handleBeforePrint);
       document.title = previousTitle;
       document.body.classList.remove('printing-receipt');
@@ -231,6 +258,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   );
 
   const waUrl = buildWaLink(receipt.noWaDebitur, teksWa);
+  const hasValidWaPhone = Boolean(normalizeWaPhone(receipt.noWaDebitur));
   const hasProof = Boolean(receipt.buktiBayar);
   const isPdf = isPdfDataUrl(receipt.buktiBayar);
   const proofFileName =
@@ -239,10 +267,87 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const showProofImageOnScreen = hasProof && !isPdf && Boolean(receipt.buktiBayar);
   const showProofImageInPrint = showProofImageOnScreen && includeProofOnPrint;
 
+  const createPdf = async (): Promise<GeneratedPdf> => {
+    const logoDataUrl = logoDataUrlRef.current ?? (await loadLogoDataUrl(BRAND_LOGO_SRC));
+    logoDataUrlRef.current = logoDataUrl;
+    return generateReceiptPdf(receipt, pengaturan, {
+      includeProofImage: showProofImageInPrint,
+      proofFileName,
+      logoDataUrl,
+    });
+  };
+
   const handlePrint = () => {
     document.title = receiptPdfTitle;
     document.body.classList.add('printing-receipt');
     window.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy('download');
+    setPdfNotice(null);
+    try {
+      const pdf = await createPdf();
+      downloadBlob(pdf.blob, pdf.fileName);
+      setPdfNotice({
+        tone: 'success',
+        message: `PDF "${pdf.fileName}" berhasil diunduh.`,
+        fileName: pdf.fileName,
+        showWaLink: hasValidWaPhone,
+      });
+    } catch {
+      setPdfNotice({
+        tone: 'error',
+        message: 'Gagal membuat file PDF kwitansi. Silakan coba lagi atau gunakan Cetak / PDF.',
+      });
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const handleSendPdfToWa = async () => {
+    if (pdfBusy) return;
+    setPdfBusy('share');
+    setPdfNotice(null);
+    try {
+      const pdf = await createPdf();
+      const result = await shareOrDownloadPdfToWa({
+        pdf,
+        phone: receipt.noWaDebitur,
+        waUrl,
+        title: receiptPdfTitle,
+        text: teksWa,
+      });
+      if (result.status === 'shared') {
+        setPdfNotice({
+          tone: 'success',
+          message: `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
+          fileName: result.fileName,
+          showWaLink: hasValidWaPhone,
+        });
+      } else if (result.status === 'downloaded_open_wa') {
+        setPdfNotice({
+          tone: 'info',
+          message: `PDF "${result.fileName}" telah diunduh. Lampirkan file PDF tersebut di chat WhatsApp ${receipt.namaDebitur}.`,
+          fileName: result.fileName,
+          showWaLink: true,
+        });
+      } else if (result.status === 'downloaded_no_phone') {
+        setPdfNotice({
+          tone: 'error',
+          message: `PDF "${result.fileName}" diunduh, tetapi nomor WA debitur belum diisi.`,
+          fileName: result.fileName,
+        });
+      }
+    } catch {
+      setPdfNotice({
+        tone: 'error',
+        message: 'Gagal menyiapkan PDF untuk WhatsApp. Silakan coba Unduh PDF secara manual.',
+      });
+    } finally {
+      setPdfBusy(null);
+    }
   };
 
   const handleCopy = async () => {
@@ -393,36 +498,78 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {pdfNotice && (
+            <div
+              role="status"
+              className={`px-4 py-2.5 border-t border-black/[0.06] text-xs flex flex-wrap items-center justify-between gap-2 ${
+                pdfNotice.tone === 'success'
+                  ? 'bg-[#34C759]/12 text-[#14532D]'
+                  : pdfNotice.tone === 'error'
+                  ? 'bg-[#FF3B30]/10 text-[#991B1B]'
+                  : 'bg-[#007AFF]/10 text-[#0040DD]'
+              }`}
+            >
+              <span className="font-medium leading-snug">{pdfNotice.message}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                {pdfNotice.showWaLink && hasValidWaPhone && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B7A37] text-white text-[11px] font-semibold hover:bg-[#15652C] transition-colors"
+                  >
+                    <MessageCircle className="w-3 h-3" />
+                    Buka Chat WA
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="p-3.5 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] space-y-2">
             <button
               type="button"
-              onClick={handlePrint}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/20 transition-colors ios-btn-press"
+              disabled={pdfBusy !== null}
+              onClick={handleSendPdfToWa}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 ios-btn-press"
             >
-              <Printer className="w-3.5 h-3.5" />
-              Cetak / PDF
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>
+                {pdfBusy === 'share' ? 'Menyiapkan PDF...' : 'Kirim PDF Kwitansi ke WA'}
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#1C1C1E] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
-            >
-              {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#1B7A37]" />
-              ) : (
-                <Copy className="w-3.5 h-3.5" />
-              )}
-              {copied ? 'Tersalin' : 'Salin Teks'}
-            </button>
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-[#1B7A37] rounded-full hover:bg-[#15652C] transition-colors ios-btn-press"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              Kirim Struk WA
-            </a>
+
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={handleDownloadPdf}
+                className="flex items-center justify-center gap-1 px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/20 transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>{pdfBusy === 'download' ? 'Proses...' : 'Unduh PDF'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="flex items-center justify-center gap-1 px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-[#3A3A3C] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors whitespace-nowrap ios-btn-press"
+              >
+                <Printer className="w-3.5 h-3.5 shrink-0" />
+                <span>Cetak</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="flex items-center justify-center gap-1 px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-[#3A3A3C] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors whitespace-nowrap ios-btn-press"
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-[#1B7A37] shrink-0" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{copied ? 'Tersalin' : 'Salin Teks'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

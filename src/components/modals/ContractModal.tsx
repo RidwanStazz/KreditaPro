@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   FileText,
   MessageCircle,
   Printer,
@@ -22,8 +23,16 @@ import {
   formatSkemaTenorLabel,
   formatTanggalID,
   isValidISODate,
+  normalizeWaPhone,
 } from '../../utils/format';
-import { BrandLogo } from '../ui/BrandLogo';
+import {
+  downloadBlob,
+  generateContractPdf,
+  loadLogoDataUrl,
+  shareOrDownloadPdfToWa,
+  type GeneratedPdf,
+} from '../../utils/pdfShare';
+import { BRAND_LOGO_SRC, BrandLogo } from '../ui/BrandLogo';
 
 interface ContractModalProps {
   contract: ContractPayload | null;
@@ -523,6 +532,14 @@ export const ContractModal: React.FC<ContractModalProps> = ({
   onConfirmDraft,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<{
+    tone: 'success' | 'info' | 'error';
+    message: string;
+    fileName?: string;
+    showWaLink?: boolean;
+  } | null>(null);
+  const logoDataUrlRef = useRef<string | null>(null);
 
   const isOpen = Boolean(contract);
   const contractPdfTitle = contract
@@ -534,7 +551,17 @@ export const ContractModal: React.FC<ContractModalProps> = ({
     : '';
 
   useEffect(() => {
+    setPdfNotice(null);
+    setPdfBusy(null);
+  }, [contract?.idPinjaman, contract?.isDraft, contract?.debitur.nama]);
+
+  useEffect(() => {
     if (!isOpen || !contractPdfTitle) return;
+    let active = true;
+    loadLogoDataUrl(BRAND_LOGO_SRC).then((dataUrl) => {
+      if (active) logoDataUrlRef.current = dataUrl;
+    });
+
     const previousTitle = document.title;
     document.title = contractPdfTitle;
     document.body.classList.add('printing-contract');
@@ -545,6 +572,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({
     window.addEventListener('beforeprint', handleBeforePrint);
 
     return () => {
+      active = false;
       window.removeEventListener('beforeprint', handleBeforePrint);
       document.title = previousTitle;
       document.body.classList.remove('printing-contract');
@@ -556,11 +584,85 @@ export const ContractModal: React.FC<ContractModalProps> = ({
   const teksWa = buatPesanWaKontrak(contract, pengaturan, 20);
   const teksCopy = buatPesanWaKontrak(contract, pengaturan, Infinity);
   const waUrl = buildWaLink(contract.debitur.noWa, teksWa);
+  const hasValidWaPhone = Boolean(normalizeWaPhone(contract.debitur.noWa));
+
+  const createPdf = async (): Promise<GeneratedPdf> => {
+    const logoDataUrl = logoDataUrlRef.current ?? (await loadLogoDataUrl(BRAND_LOGO_SRC));
+    logoDataUrlRef.current = logoDataUrl;
+    return generateContractPdf(contract, pengaturan, { logoDataUrl });
+  };
 
   const handlePrint = () => {
     document.title = contractPdfTitle;
     document.body.classList.add('printing-contract');
     window.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy('download');
+    setPdfNotice(null);
+    try {
+      const pdf = await createPdf();
+      downloadBlob(pdf.blob, pdf.fileName);
+      setPdfNotice({
+        tone: 'success',
+        message: `PDF "${pdf.fileName}" berhasil diunduh.`,
+        fileName: pdf.fileName,
+        showWaLink: hasValidWaPhone,
+      });
+    } catch {
+      setPdfNotice({
+        tone: 'error',
+        message: 'Gagal membuat file PDF kontrak. Silakan coba lagi atau gunakan Cetak PDF.',
+      });
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const handleSendPdfToWa = async () => {
+    if (pdfBusy) return;
+    setPdfBusy('share');
+    setPdfNotice(null);
+    try {
+      const pdf = await createPdf();
+      const result = await shareOrDownloadPdfToWa({
+        pdf,
+        phone: contract.debitur.noWa,
+        waUrl,
+        title: contractPdfTitle,
+        text: teksWa,
+      });
+      if (result.status === 'shared') {
+        setPdfNotice({
+          tone: 'success',
+          message: `PDF "${result.fileName}" siap dikirim ke WhatsApp.`,
+          fileName: result.fileName,
+          showWaLink: hasValidWaPhone,
+        });
+      } else if (result.status === 'downloaded_open_wa') {
+        setPdfNotice({
+          tone: 'info',
+          message: `PDF "${result.fileName}" telah diunduh. Lampirkan file PDF tersebut di chat WhatsApp ${contract.debitur.nama}.`,
+          fileName: result.fileName,
+          showWaLink: true,
+        });
+      } else if (result.status === 'downloaded_no_phone') {
+        setPdfNotice({
+          tone: 'error',
+          message: `PDF "${result.fileName}" diunduh, tetapi nomor WA debitur belum diisi.`,
+          fileName: result.fileName,
+        });
+      }
+    } catch {
+      setPdfNotice({
+        tone: 'error',
+        message: 'Gagal menyiapkan PDF untuk WhatsApp. Silakan coba Unduh PDF secara manual.',
+      });
+    } finally {
+      setPdfBusy(null);
+    }
   };
 
   const handleCopy = async () => {
@@ -634,13 +736,81 @@ export const ContractModal: React.FC<ContractModalProps> = ({
             </div>
           </div>
 
+          {pdfNotice && (
+            <div
+              role="status"
+              className={`px-4 sm:px-5 py-2.5 border-t border-black/[0.06] text-xs flex flex-wrap items-center justify-between gap-2 ${
+                pdfNotice.tone === 'success'
+                  ? 'bg-[#34C759]/12 text-[#14532D]'
+                  : pdfNotice.tone === 'error'
+                  ? 'bg-[#FF3B30]/10 text-[#991B1B]'
+                  : 'bg-[#007AFF]/10 text-[#0040DD]'
+              }`}
+            >
+              <span className="font-medium leading-snug">{pdfNotice.message}</span>
+              {pdfNotice.showWaLink && hasValidWaPhone && (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B7A37] text-white text-[11px] font-semibold hover:bg-[#15652C] transition-colors shrink-0"
+                >
+                  <MessageCircle className="w-3 h-3" />
+                  Buka Chat WA
+                </a>
+              )}
+            </div>
+          )}
+
           {/* Footer Actions */}
-          <div className="p-3 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="grid grid-cols-3 items-stretch sm:flex sm:flex-wrap sm:items-center gap-1.5 sm:gap-2">
+          <div className="p-3 sm:p-4 bg-[#F2F2F7]/75 border-t border-black/[0.06] space-y-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={handleSendPdfToWa}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B7A37] rounded-full shadow-xs hover:bg-[#15652C] transition-colors disabled:opacity-60 whitespace-nowrap ios-btn-press"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>
+                  {pdfBusy === 'share' ? 'Menyiapkan PDF...' : 'Kirim PDF Kontrak ke WA'}
+                </span>
+              </button>
+
+              {contract.isDraft && onConfirmDraft ? (
+                <button
+                  type="button"
+                  onClick={onConfirmDraft}
+                  className="sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap ios-btn-press"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  Cairkan & Simpan
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1C1E] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors whitespace-nowrap ios-btn-press"
+                >
+                  Selesai
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={handleDownloadPdf}
+                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/20 transition-colors disabled:opacity-60 ios-btn-press"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>{pdfBusy === 'download' ? 'Proses...' : 'Unduh PDF'}</span>
+              </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#0062D6] bg-[#007AFF]/12 rounded-full hover:bg-[#007AFF]/20 transition-colors ios-btn-press"
+                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#3A3A3C] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
               >
                 <Printer className="w-3.5 h-3.5 shrink-0" />
                 <span>Cetak PDF</span>
@@ -648,7 +818,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#1C1C1E] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
+                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#3A3A3C] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
               >
                 {copied ? (
                   <Check className="w-3.5 h-3.5 text-[#1B7A37] shrink-0" />
@@ -657,35 +827,7 @@ export const ContractModal: React.FC<ContractModalProps> = ({
                 )}
                 <span>{copied ? 'Tersalin' : 'Salin Teks'}</span>
               </button>
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-white bg-[#1B7A37] rounded-full hover:bg-[#15652C] transition-colors ios-btn-press"
-              >
-                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>Kirim WA</span>
-              </a>
             </div>
-
-            {contract.isDraft && onConfirmDraft ? (
-              <button
-                type="button"
-                onClick={onConfirmDraft}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#0062D6] to-[#5856D6] rounded-full shadow-sm hover:opacity-95 transition-opacity ios-btn-press"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                Cairkan & Simpan
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full sm:w-auto px-4.5 py-2 text-xs font-semibold text-[#1C1C1E] bg-white shadow-xs rounded-full hover:bg-white/80 transition-colors ios-btn-press"
-              >
-                Selesai
-              </button>
-            )}
           </div>
         </div>
       </div>
